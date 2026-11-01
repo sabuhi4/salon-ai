@@ -1,0 +1,52 @@
+import { type Salon, SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
+import { createAdminClient } from "@/lib/supabase/server";
+
+export type MessageDirection = "in" | "out" | "owner";
+
+export type NewMessage = Readonly<{
+  salonId: string;
+  direction: MessageDirection;
+  clientPhone: string;
+  body: string;
+  needsOwner?: boolean;
+  ownerNote?: string;
+}>;
+
+// Finds the salon that owns the Twilio number a call or text came in on.
+export const getSalonByNumber = async (twilioNumber: string): Promise<Salon | null> => {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("salons")
+      .select(SALON_SELECT)
+      .eq("twilio_number", twilioNumber)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const parsed = SalonRowSchema.safeParse(data);
+    if (!parsed.success) {
+      console.error("[db] Unexpected salon row:", parsed.error.message);
+      return null;
+    }
+    return toSalon(parsed.data);
+  } catch (error) {
+    console.error("[db] getSalonByNumber failed:", error);
+    return null;
+  }
+};
+
+// Logging must never break a reply, so errors are only reported.
+export const logMessage = async (message: NewMessage): Promise<void> => {
+  try {
+    const { error } = await createAdminClient().from("messages").insert({
+      salon_id: message.salonId,
+      direction: message.direction,
+      client_phone: message.clientPhone,
+      body: message.body,
+      needs_owner: message.needsOwner ?? false,
+      owner_note: message.ownerNote ?? null,
+    });
+    if (error) throw error;
+  } catch (error) {
+    console.error("[db] logMessage failed:", error);
+  }
+};

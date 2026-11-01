@@ -1,5 +1,6 @@
 import twilio from "twilio";
-import { demoSalon, missedCallText } from "@/lib/salon";
+import { getSalonByNumber, logMessage } from "@/lib/db";
+import { missedCallText } from "@/lib/salon";
 import { formToParams, isE164, isValidTwilioRequest, sendSms } from "@/lib/twilio";
 
 const PATH = "/api/twilio/voice";
@@ -17,15 +18,21 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const caller = params.From ?? "";
+    const salon = await getSalonByNumber(params.To ?? "");
     const voice = new twilio.twiml.VoiceResponse();
 
-    if (isE164(caller)) {
-      const result = await sendSms(caller, missedCallText(demoSalon));
+    if (!salon) {
+      console.error("[voice] No salon for number:", params.To);
+      voice.say("Sorry, this number is not in service.");
+    } else if (isE164(caller)) {
+      const text = missedCallText(salon);
+      const result = await sendSms(caller, text);
       if (!result.ok) console.error("[voice] SMS failed:", result.error);
-      voice.say(`Sorry we missed your call. We just sent you a text from ${demoSalon.name}.`);
+      await logMessage({ salonId: salon.id, direction: "out", clientPhone: caller, body: text });
+      voice.say(`Sorry we missed your call. We just sent you a text from ${salon.name}.`);
     } else {
       // Hidden or invalid caller ID: nothing to text back.
-      voice.say(`Sorry we missed your call. Please call ${demoSalon.name} again later.`);
+      voice.say(`Sorry we missed your call. Please call ${salon.name} again later.`);
     }
 
     voice.hangup();

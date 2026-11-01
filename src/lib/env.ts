@@ -8,8 +8,6 @@ const twilioSchema = z.object({
   TWILIO_PHONE_NUMBER: phone,
   // Public URL Twilio calls (tunnel in dev, Vercel in prod). Needed to check Twilio's signature.
   PUBLIC_BASE_URL: z.url(),
-  // Salon owner's mobile for hand-off alerts. Optional while testing.
-  OWNER_PHONE: phone.optional().or(z.literal("").transform(() => undefined)),
 });
 
 const aiSchema = z.object({
@@ -17,8 +15,16 @@ const aiSchema = z.object({
   CLAUDE_MODEL: z.string().min(1).default("claude-haiku-5-5"),
 });
 
+const supabaseSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  // Server only: bypasses Row Level Security. Used by Twilio webhooks.
+  SUPABASE_SECRET_KEY: z.string().min(1),
+});
+
 export type TwilioEnv = z.infer<typeof twilioSchema>;
 export type AiEnv = z.infer<typeof aiSchema>;
+export type SupabaseEnv = z.infer<typeof supabaseSchema>;
 
 const parseEnv = <T extends z.ZodType>(schema: T, label: string): z.infer<T> => {
   const result = schema.safeParse(process.env);
@@ -30,6 +36,8 @@ const parseEnv = <T extends z.ZodType>(schema: T, label: string): z.infer<T> => 
 
 let twilioCache: TwilioEnv | undefined;
 let aiCache: AiEnv | undefined;
+let supabaseCache: SupabaseEnv | undefined;
 
 export const getEnv = (): TwilioEnv => (twilioCache ??= parseEnv(twilioSchema, "Twilio"));
 export const getAiEnv = (): AiEnv => (aiCache ??= parseEnv(aiSchema, "AI"));
+export const getSupabaseEnv = (): SupabaseEnv => (supabaseCache ??= parseEnv(supabaseSchema, "Supabase"));

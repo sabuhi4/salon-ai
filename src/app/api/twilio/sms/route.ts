@@ -1,7 +1,7 @@
 import twilio from "twilio";
 import { generateReply } from "@/lib/ai";
-import { getEnv } from "@/lib/env";
-import { demoSalon } from "@/lib/salon";
+import { getSalonByNumber, logMessage } from "@/lib/db";
+import type { Salon } from "@/lib/salon";
 import { formToParams, isValidTwilioRequest, sendSms } from "@/lib/twilio";
 
 const PATH = "/api/twilio/sms";
@@ -17,14 +17,15 @@ const isKeyword = (body: string): boolean => KEYWORDS.has(body.trim().toUpperCas
 const twimlResponse = (twiml: string): Response =>
   new Response(twiml, { status: 200, headers: { "Content-Type": "text/xml" } });
 
-const notifyOwner = async (from: string, note: string): Promise<void> => {
-  const owner = getEnv().OWNER_PHONE;
-  if (!owner) {
-    console.warn("[sms] Hand-off needed but OWNER_PHONE is not set:", note);
+const notifyOwner = async (salon: Salon, from: string, note: string): Promise<void> => {
+  if (!salon.ownerPhone) {
+    console.warn("[sms] Hand-off needed but salon has no owner phone:", note);
     return;
   }
-  const result = await sendSms(owner, `[${demoSalon.name}] Client ${from} needs you: ${note}`);
+  const text = `[${salon.name}] Client ${from} needs you: ${note}`;
+  const result = await sendSms(salon.ownerPhone, text);
   if (!result.ok) console.error("[sms] Owner alert failed:", result.error);
+  await logMessage({ salonId: salon.id, direction: "owner", clientPhone: from, body: text });
 };
 
 export async function POST(request: Request): Promise<Response> {
@@ -38,11 +39,26 @@ export async function POST(request: Request): Promise<Response> {
 
     const from = params.From ?? "unknown";
     const body = (params.Body ?? "").trim().slice(0, 1000);
+    const salon = await getSalonByNumber(params.To ?? "");
 
+    if (!salon) {
+      console.error("[sms] No salon for number:", params.To);
+      return twimlResponse(twiml.toString());
+    }
+
+    await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body });
     if (!body || isKeyword(body)) return twimlResponse(twiml.toString());
 
-    const ai = await generateReply(demoSalon, body);
-    if (ai.needsOwner) await notifyOwner(from, ai.ownerNote || body.slice(0, 120));
+    const ai = await generateReply(salon, body);
+    await logMessage({
+      salonId: salon.id,
+      direction: "out",
+      clientPhone: from,
+      body: ai.reply,
+      needsOwner: ai.needsOwner,
+      ownerNote: ai.ownerNote || undefined,
+    });
+    if (ai.needsOwner) await notifyOwner(salon, from, ai.ownerNote || body.slice(0, 120));
 
     twiml.message(ai.reply);
     return twimlResponse(twiml.toString());

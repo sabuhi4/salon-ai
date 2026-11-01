@@ -38,8 +38,11 @@ export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   services: [...row.services].sort((a, b) => a.name.localeCompare(b.name)),
 });
 
+// The nightly summary counts missed calls by this prefix.
+export const MISSED_CALL_PREFIX = "Hi! Sorry we missed your call";
+
 export const missedCallText = (salon: Salon): string =>
-  `Hi! Sorry we missed your call at ${salon.name}. ` +
+  `${MISSED_CALL_PREFIX} at ${salon.name}. ` +
   (salon.bookingUrl ? `You can book here: ${salon.bookingUrl} or reply ` : "Reply ") +
   `to this text with any question. Reply STOP to opt out.`;
 

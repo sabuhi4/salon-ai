@@ -22,9 +22,15 @@ const supabaseSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1),
 });
 
+const cronSchema = z.object({
+  // Vercel Cron sends it as "Authorization: Bearer <CRON_SECRET>".
+  CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
+});
+
 export type TwilioEnv = z.infer<typeof twilioSchema>;
 export type AiEnv = z.infer<typeof aiSchema>;
 export type SupabaseEnv = z.infer<typeof supabaseSchema>;
+export type CronEnv = z.infer<typeof cronSchema>;
 
 const parseEnv = <T extends z.ZodType>(schema: T, label: string): z.infer<T> => {
   const result = schema.safeParse(process.env);
@@ -37,7 +43,9 @@ const parseEnv = <T extends z.ZodType>(schema: T, label: string): z.infer<T> => 
 let twilioCache: TwilioEnv | undefined;
 let aiCache: AiEnv | undefined;
 let supabaseCache: SupabaseEnv | undefined;
+let cronCache: CronEnv | undefined;
 
 export const getEnv = (): TwilioEnv => (twilioCache ??= parseEnv(twilioSchema, "Twilio"));
 export const getAiEnv = (): AiEnv => (aiCache ??= parseEnv(aiSchema, "AI"));
 export const getSupabaseEnv = (): SupabaseEnv => (supabaseCache ??= parseEnv(supabaseSchema, "Supabase"));
+export const getCronEnv = (): CronEnv => (cronCache ??= parseEnv(cronSchema, "Cron"));

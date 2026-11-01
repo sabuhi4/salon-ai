@@ -14,8 +14,10 @@ const isAuthorized = (header: string | null): boolean => {
 
 // Called once a day by Vercel Cron (see vercel.json): texts each owner a summary of the last 24 hours.
 export async function GET(request: Request): Promise<Response> {
+  // Read the header outside try/catch: at build time it stops prerendering by throwing.
+  const authorization = request.headers.get("authorization");
   try {
-    if (!isAuthorized(request.headers.get("authorization"))) {
+    if (!isAuthorized(authorization)) {
       return new Response("Unauthorized", { status: 401 });
     }
 

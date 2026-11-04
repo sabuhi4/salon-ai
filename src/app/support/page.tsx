@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: `Support · ${LEGAL.service}` };
 
 export default function SupportPage() {
   return (
-    <LegalPage title="Support">
+    <LegalPage title="Support" showUpdated={false}>
       <p>
         Questions about a text from a salon, or want your data deleted? Send us a message below, or email{" "}
         {LEGAL.contactEmail}. To stop texts right away, reply <strong>STOP</strong> to the salon&apos;s number.

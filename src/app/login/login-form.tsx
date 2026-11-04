@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { Field } from "@/components/field";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { type LoginState, signIn } from "./actions";
 
 const initialState: LoginState = { error: null };
@@ -10,18 +13,16 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">
-        Email
-        <input name="email" type="email" required autoComplete="email" className="input" />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Password
-        <input name="password" type="password" required autoComplete="current-password" className="input" />
-      </label>
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <button type="submit" disabled={pending} className="btn-primary">
+      <Field id="email" label="Email">
+        <Input id="email" name="email" type="email" required autoComplete="email" />
+      </Field>
+      <Field id="password" label="Password">
+        <Input id="password" name="password" type="password" required autoComplete="current-password" />
+      </Field>
+      {state.error && <p className="text-sm text-destructive">{state.error}</p>}
+      <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
-      </button>
+      </Button>
     </form>
   );
 }

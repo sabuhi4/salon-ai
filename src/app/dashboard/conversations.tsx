@@ -1,3 +1,5 @@
+import { Bell, ChevronDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { SUMMARY_PHONE } from "@/lib/summary";
 import { ResolveButton } from "./forms";
 
@@ -43,11 +45,12 @@ const groupByClient = (rows: readonly MessageRow[]): Conversation[] => {
 const Bubble = ({ message }: { message: MessageRow }) => {
   if (message.direction === "owner") {
     return (
-      <p className="self-center text-center text-xs text-neutral-500">
-        Alert to you · {formatTime(message.created_at)}
-        <br />
+      <div className="flex max-w-[90%] flex-col items-center gap-1 self-center rounded-lg border border-dashed px-3 py-2 text-center text-xs text-muted-foreground">
+        <span className="flex items-center gap-1 font-medium">
+          <Bell className="size-3" /> Alert to you · {formatTime(message.created_at)}
+        </span>
         <span className="whitespace-pre-line">{message.body}</span>
-      </p>
+      </div>
     );
   }
 
@@ -56,12 +59,12 @@ const Bubble = ({ message }: { message: MessageRow }) => {
     <div className={`flex max-w-[85%] flex-col gap-1 ${fromClient ? "self-start" : "self-end items-end"}`}>
       <p
         className={`whitespace-pre-line break-words rounded-2xl px-3 py-2 text-sm ${
-          fromClient ? "bg-neutral-100 dark:bg-neutral-800" : "bg-blue-600 text-white"
+          fromClient ? "rounded-bl-sm bg-muted" : "rounded-br-sm bg-primary text-primary-foreground"
         }`}
       >
         {message.body}
       </p>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>
           {fromClient ? "Client" : "AI reply"} · {formatTime(message.created_at)}
         </span>
@@ -73,23 +76,22 @@ const Bubble = ({ message }: { message: MessageRow }) => {
 
 export function Conversations({ rows }: { rows: readonly MessageRow[] }) {
   const conversations = groupByClient(rows);
-  if (conversations.length === 0) return <p className="text-sm text-neutral-500">No messages yet.</p>;
+  if (conversations.length === 0) return <p className="text-sm text-muted-foreground">No messages yet. When a client calls or texts, the chat shows up here.</p>;
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2">
       {conversations.map((c) => (
         <li key={c.clientPhone}>
-          <details open={c.openCount > 0} className="rounded-lg border border-neutral-200 dark:border-neutral-800">
-            <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-sm">
+          <details open={c.openCount > 0} className="group rounded-lg border bg-background">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
               <span className="font-medium">{c.clientPhone === SUMMARY_PHONE ? "Daily summaries" : c.clientPhone}</span>
-              <span className="text-xs text-neutral-500">
-                {c.messages.length} {c.messages.length === 1 ? "message" : "messages"} · last {formatTime(c.lastAt)}
+              {c.openCount > 0 && <Badge className="bg-amber-100 text-amber-800">{c.openCount} need you</Badge>}
+              <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+                {c.messages.length} {c.messages.length === 1 ? "message" : "messages"} · {formatTime(c.lastAt)}
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
               </span>
-              {c.openCount > 0 && (
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">{c.openCount} need you</span>
-              )}
             </summary>
-            <div className="flex flex-col gap-3 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+            <div className="flex flex-col gap-3 border-t px-4 py-4">
               {c.messages.map((m) => (
                 <Bubble key={m.id} message={m} />
               ))}

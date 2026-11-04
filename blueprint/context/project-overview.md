@@ -1,0 +1,142 @@
+# Salon AI - Project Overview
+
+<!-- blueprint:source-hash 815356fad5a7cbe565b9d8fe971bdae2974837cce1db13956760bd70a4ec9602 -->
+
+> Missed-call text-back and AI SMS replies for small salons.
+
+## Problem
+
+Small salons miss calls while they work on a customer, and those callers book
+elsewhere. Salon AI texts the caller right after a missed call and answers
+prices, hours, and booking questions by SMS from the salon's own data, handing
+off to the owner when the AI cannot help.
+
+## Users
+
+- **Salon owner** - signed-in; sees conversations, "Needs you" items, and edits
+  salon info and services. One owner account per salon.
+- **Salon client** - anonymous; uses SMS and phone only, never signs in.
+- **Operator (Sabuhi)** - sets up salons and Twilio numbers, reads support
+  tickets. No in-app operator access yet (feature 7).
+
+## Usage model
+
+- Internet-facing. Twilio webhooks are public and must pass Twilio signature
+  checks; cron requires `CRON_SECRET`.
+- A handful of local salons at first, one owner per salon.
+- Client phone numbers and message text are personal data.
+- SMS opt-out/opt-in keywords (STOP, HELP, ...) are handled by Twilio; the app
+  must not reply to them.
+
+## Features
+
+1. [x] **Missed-call text-back and AI SMS replies** (headline) - voice webhook
+   texts missed callers; SMS webhook replies with Claude from salon data and
+   alerts the owner on hand-off.
+2. [x] **Owner dashboard with Supabase auth** - login, salon info, hours, notes,
+   services CRUD, message log.
+3. [x] **Nightly owner summary** - Vercel Cron sends each owner a daily SMS.
+4. [x] **Conversations and public pages** - conversation view, mark-as-done,
+   privacy, terms, support tickets.
+5. [x] **shadcn/ui restyle** - dashboard, login, and public pages.
+6. [x] **Forgot and reset password** - Supabase email reset flow.
+7. [ ] **Admin for many salons** - operator area to add and manage salons and see
+   support tickets.
+8. [ ] **Navigation panel** - shared navigation between app pages.
+
+## Data model
+
+Supabase Postgres, SQL migrations in `supabase/migrations/` (run by hand). These
+shapes are live; later features must extend them with new migrations, not edit
+applied ones.
+
+### salons
+
+- `id` (uuid, pk)
+- `owner_id` (uuid, unique, fk `auth.users`, cascade) - one salon per owner
+- `name` (text, 1-100)
+- `address`, `booking_url` (text, default `''`)
+- `twilio_number` (text, unique, nullable) - routes inbound calls/texts
+- `owner_phone` (text, nullable, E.164) - hand-off alerts and nightly summary
+- `hours`, `notes` (text[])
+- `created_at` (timestamptz)
+- RLS: owner selects/updates own row; owners may update only `name, address,
+  booking_url, owner_phone, hours, notes`
+
+### services
+
+- `id` (uuid, pk), `salon_id` (fk `salons`, cascade)
+- `name` (text, 1-100), `price` (text, 1-40), `minutes` (int, 5-600)
+- `created_at`
+- RLS: owner has full access to own salon's services
+
+### messages
+
+- `id` (uuid, pk), `salon_id` (fk `salons`, cascade)
+- `direction` (`in` | `out` | `owner`)
+- `client_phone` (text), `body` (text)
+- `needs_owner` (bool), `owner_note` (text, nullable)
+- `resolved_at` (timestamptz, nullable) - set by mark-as-done
+- `created_at`; index `(salon_id, created_at desc)`
+- RLS: owner reads own; may update only `resolved_at`. Inserts are server-only.
+
+### support_tickets
+
+- `id` (uuid, pk), `name` (1-100), `contact` (3-200)
+- `topic` (`help` | `stop` | `data` | `owner` | `other`), `message` (1-2000)
+- `status` (`open` | `closed`, default `open`), `created_at`
+- RLS on with no policies: server (secret key) only
+
+> TODO - feature 7 needs a way to mark the operator account; not decided.
+
+## Tech stack
+
+- **Next.js 16 (App Router), React 19, TypeScript strict** - app, Server Actions,
+  Route Handlers
+- **Supabase** - Postgres, Auth, RLS (`@supabase/ssr`, `@supabase/supabase-js`)
+- **Twilio** - voice and SMS webhooks, outbound SMS
+- **Claude API** (`@anthropic-ai/sdk`) - SMS replies with Zod structured output;
+  model from `CLAUDE_MODEL`
+- **Tailwind v4, shadcn/ui (Base UI), lucide-react, sonner, next-themes** - UI
+- **Zod** - env, form input, and row validation
+- **Vercel + Vercel Cron** - hosting and nightly summary
+
+## Monetization
+
+First month free, then $49/month per salon, no contract. No billing in the app
+yet.
+
+## UI/UX
+
+Plain, simple shadcn/ui dashboard for busy, non-technical owners; light and dark
+themes.
+
+- `/login`, `/forgot-password`, `/reset-password`, `/auth/confirm` - auth
+- `/dashboard` - stats, conversations, salon and services forms
+- `/privacy`, `/terms`, `/support` - public pages (carrier approval)
+- `/api/twilio/voice`, `/api/twilio/sms` - Twilio webhooks
+- `/api/cron/summary` - nightly summary
+
+> TODO - navigation panel style (sidebar or top bar) for feature 8.
+
+## Deployment
+
+- **Host:** Vercel (`salon-ai-beta-rust.vercel.app`)
+- **Build / start:** `npm run build` / `npm run start`
+- **Cron:** `/api/cron/summary` at `0 1 * * *` UTC (`vercel.json`)
+- **Env:** `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `TWILIO_ACCOUNT_SID`,
+  `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
+  `PUBLIC_BASE_URL`, `CRON_SECRET`
+- **Database:** Supabase project `salon-ai` (us-west-2); migrations by hand in
+  SQL Editor
+- **SMS:** carrier (A2P) approval takes about 2-3 weeks per number
+
+## Open questions
+
+> Resolve in `project-plan.md`, then re-run `/overview`.
+
+- How the operator signs in to the admin area (role, allow-listed email, other).
+- Navigation panel look (sidebar or top bar).
+- Feature 7 says "add salons"; adding a salon today means a Supabase auth user
+  and a Twilio number. Which parts the admin area should do is not stated.

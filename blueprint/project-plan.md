@@ -1,0 +1,106 @@
+# Project Plan
+
+> Seeded by `/adopt` from the existing code, the sales notes, and a short
+> interview. Items marked `> TODO (confirm)` are inferences to check.
+
+## 1. Problem - What problem are we solving?
+
+Small salons miss phone calls while they are with a customer, and those clients
+call another salon instead. Salon AI texts the caller right away after a missed
+call and answers common questions (prices, hours, booking link) by SMS, so the
+salon keeps the booking. When the AI cannot help, it hands the conversation to
+the owner.
+
+## 2. Users - Who is this for?
+
+- **Salon owners** in the US, who mostly take bookings by
+  phone. They sign in to a dashboard to see conversations and edit their info.
+- **Salon clients** who call or text the salon number. They never sign in; they
+  only use SMS.
+- **The operator (Sabuhi)**, who sets up each salon, its Twilio number, and
+  handles support tickets.
+
+## 3. Features - What does the MVP need?
+
+Already shipped:
+
+- Missed-call text-back: unanswered calls forward to a Twilio number, which
+  texts the caller
+- AI SMS replies from the salon's own services, prices, hours, and notes
+  (Claude, structured output), with hand-off to the owner when needed
+- Owner SMS alert when a client needs a human
+- Owner dashboard: salon info, hours, notes, services (add, edit, delete)
+- Conversation view with "Needs you" badge and mark-as-done
+- Nightly owner summary SMS via Vercel Cron
+- Supabase email/password auth with forgot and reset password
+- Public privacy, terms, and support ticket pages (needed for carrier approval)
+
+Next:
+
+- Admin area for the operator to manage many salons
+- Navigation panel for the app
+
+## 4. Data - What are we storing?
+
+Supabase Postgres, migrations in `supabase/migrations/`:
+
+- `salons` - one per owner (`owner_id` unique): name, address, booking URL,
+  Twilio number, owner phone, hours, notes
+- `services` - per salon: name, price (text), minutes
+- `messages` - per salon: direction (`in`, `out`, `owner`), client phone, body,
+  `needs_owner`, `owner_note`, `resolved_at`
+- `support_tickets` - public support form: name, contact, topic, message, status
+
+Row Level Security limits owners to their own salon. Webhooks, cron, and support
+tickets use the server-only secret key.
+
+## 5. Tech - What stack are we using?
+
+- Next.js 16 (App Router, Server Components, Server Actions), React 19,
+  TypeScript strict
+- Supabase (Postgres, Auth, RLS) via `@supabase/ssr` and `@supabase/supabase-js`
+- Twilio for voice webhooks and SMS
+- Claude API (`@anthropic-ai/sdk`) with Zod structured output; model set by
+  `CLAUDE_MODEL`
+- Tailwind CSS v4, shadcn/ui (Base UI), lucide-react icons, sonner toasts
+- Zod for env, input, and row validation
+- Vercel hosting with Vercel Cron
+
+The stack is intentional; nothing is marked legacy.
+
+## 6. Monetize - How will this make money?
+
+First month free, then $49/month per salon, no contract. Early clients are asked
+for a Google review or a short quote in return. No billing is built yet.
+
+## 7. UI/UX - How should this look and feel?
+
+Simple, plain dashboard for busy, non-technical owners: shadcn/ui cards, short
+labels, light and dark themes.
+
+> TODO (confirm) - any preferred look for the new navigation panel (sidebar or top bar).
+
+## 8. Deployment - Where and how will this ship?
+
+- Host: Vercel (`salon-ai-beta-rust.vercel.app`)
+- Build: `npm run build`; start: `npm run start`
+- Cron: `/api/cron/summary` at `0 1 * * *` (UTC) in `vercel.json`
+- Webhooks: Twilio posts to `/api/twilio/voice` and `/api/twilio/sms`
+- Env vars: `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `TWILIO_ACCOUNT_SID`,
+  `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
+  `PUBLIC_BASE_URL`, `CRON_SECRET`
+- Database: Supabase project `salon-ai` (us-west-2); migrations are run by hand
+  in the SQL Editor
+- Carrier (A2P) approval for the SMS number takes about 2-3 weeks
+
+## 9. Usage model and constraints (optional)
+
+- Internet-facing: Twilio webhooks are public and verified by Twilio signature;
+  cron is protected by `CRON_SECRET`
+- A handful of local salons at first, one owner account per salon
+- Client phone numbers and message text are personal data; SMS opt-out keywords
+  (STOP, HELP, etc.) are left to Twilio
+
+> TODO (confirm) - how the operator signs in to the admin area (separate role,
+> allow-listed email, or other).

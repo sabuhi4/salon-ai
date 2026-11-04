@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { getAdminEnv } from "@/lib/env";
 
-// Refreshes the Supabase session cookie and sends signed-out visitors of /dashboard to /login.
+// Refreshes the Supabase session cookie and sends signed-out visitors of /dashboard or /admin to /login.
 // This is an optimistic check only; every page and Server Action checks the user again.
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,12 +25,22 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
 
-  if (!data?.claims && request.nextUrl.pathname.startsWith("/dashboard")) {
+  const { pathname } = request.nextUrl;
+  if (!data?.claims && (pathname.startsWith("/dashboard") || pathname.startsWith("/admin"))) {
     return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  // Signed-in users who are not operators get a real 404 at /admin. The page checks again
+  // (confirmed email too); it cannot set the status itself because it streams inside Suspense.
+  const email = typeof data?.claims?.email === "string" ? data.claims.email.toLowerCase() : "";
+  if (data?.claims && pathname.startsWith("/admin") && !getAdminEnv().ADMIN_EMAILS.includes(email)) {
+    const notFound = NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+    response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
+    return notFound;
   }
   return response;
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/reset-password", "/auth/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/reset-password", "/auth/:path*"],
 };

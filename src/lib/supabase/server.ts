@@ -21,7 +21,8 @@ export const createClient = async () => {
   });
 };
 
-// Server-only admin client for Twilio webhooks (no user session; bypasses RLS).
+// Server-only admin client (no user session; bypasses RLS): Twilio webhooks, cron,
+// and operator /admin pages and actions, which must call requireAdmin() first.
 export const createAdminClient = () => {
   const { NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY } = getSupabaseEnv();
   return createSupabaseClient(NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, {

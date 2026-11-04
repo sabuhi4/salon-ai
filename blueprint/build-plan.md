@@ -1,0 +1,28 @@
+# Build Plan
+
+List the features that make up your project, high level and in rough build order.
+Keep each item to one line; the details come later in `/feature`.
+
+Plain bullets are fine. When both planning docs are ready, run `/overview`.
+It adds tracking numbers and checkboxes to your feature list before generating
+the project overview.
+
+Run `/feature` to spec the next unchecked item, or `/feature 2` to pick one.
+Keep completed items checked and append new features as the project grows.
+Do not renumber completed features; their archived specs refer to those IDs.
+
+Scaffolding the app and prototyping its look are pre-build steps, not features.
+Start with your first real slice of functionality.
+
+## Your features
+
+Shipped features are checked (from git history and the code). New items are unchecked.
+
+- [x] 1. **Missed-call text-back and AI SMS replies** - Twilio voice and SMS webhooks, Claude replies from salon data, owner hand-off alert
+- [x] 2. **Owner dashboard with Supabase auth** - login, salon info, hours, notes, services, message log
+- [x] 3. **Nightly owner summary** - Vercel Cron sends each owner a daily SMS summary
+- [x] 4. **Conversations and public pages** - conversation view, mark-as-done, privacy, terms, support tickets
+- [x] 5. **shadcn/ui restyle** - dashboard, login, and public pages on shadcn/ui
+- [x] 6. **Forgot and reset password** - email reset flow via Supabase Auth
+- [x] 7. **Admin for many salons** - operator area to add and manage salons and see support tickets
+- [ ] 8. **Navigation panel** - shared navigation between app pages

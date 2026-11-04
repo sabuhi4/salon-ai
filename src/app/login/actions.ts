@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isAdminEmail } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error: string | null };
@@ -23,7 +24,8 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
     console.error("[login] Sign-in failed:", error);
     return { error: "Something went wrong. Please try again." };
   }
-  redirect("/dashboard");
+  // Only picks the landing page; /admin checks the signed-in user again.
+  redirect(isAdminEmail(parsed.data.email) ? "/admin" : "/dashboard");
 }
 
 export async function signOut(): Promise<void> {

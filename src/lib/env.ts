@@ -27,10 +27,19 @@ const cronSchema = z.object({
   CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
 });
 
+const adminSchema = z.object({
+  // Comma-separated operator emails allowed into /admin. Missing or empty means nobody.
+  ADMIN_EMAILS: z
+    .string()
+    .default("")
+    .transform((list) => list.split(",").map((email) => email.trim().toLowerCase()).filter(Boolean)),
+});
+
 export type TwilioEnv = z.infer<typeof twilioSchema>;
 export type AiEnv = z.infer<typeof aiSchema>;
 export type SupabaseEnv = z.infer<typeof supabaseSchema>;
 export type CronEnv = z.infer<typeof cronSchema>;
+export type AdminEnv = z.infer<typeof adminSchema>;
 
 const parseEnv = <T extends z.ZodType>(schema: T, label: string): z.infer<T> => {
   const result = schema.safeParse(process.env);
@@ -44,8 +53,10 @@ let twilioCache: TwilioEnv | undefined;
 let aiCache: AiEnv | undefined;
 let supabaseCache: SupabaseEnv | undefined;
 let cronCache: CronEnv | undefined;
+let adminCache: AdminEnv | undefined;
 
 export const getEnv = (): TwilioEnv => (twilioCache ??= parseEnv(twilioSchema, "Twilio"));
 export const getAiEnv = (): AiEnv => (aiCache ??= parseEnv(aiSchema, "AI"));
 export const getSupabaseEnv = (): SupabaseEnv => (supabaseCache ??= parseEnv(supabaseSchema, "Supabase"));
 export const getCronEnv = (): CronEnv => (cronCache ??= parseEnv(cronSchema, "Cron"));
+export const getAdminEnv = (): AdminEnv => (adminCache ??= parseEnv(adminSchema, "Admin"));

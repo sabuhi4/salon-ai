@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,9 @@ export function LoginForm() {
         <Input id="email" name="email" type="email" required autoComplete="email" />
       </Field>
       <Field id="password" label="Password">
+        <Link href="/forgot-password" className="order-last self-end text-xs text-muted-foreground hover:text-foreground hover:underline">
+          Forgot password?
+        </Link>
         <Input id="password" name="password" type="password" required autoComplete="current-password" />
       </Field>
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}

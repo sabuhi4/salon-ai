@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { logMessage } from "@/lib/db";
 import { getCronEnv, getEnv } from "@/lib/env";
-import { buildSummary, getActivitySince } from "@/lib/summary";
+import { buildSummary, getActivitySince, SUMMARY_PHONE } from "@/lib/summary";
 import { sendSms } from "@/lib/twilio";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -31,7 +31,7 @@ export async function GET(request: Request): Promise<Response> {
 
         const sent = await sendSms(salon.owner_phone, text);
         if (!sent.ok) console.error(`[cron] Summary for ${salon.name} failed:`, sent.error);
-        await logMessage({ salonId: salon.id, direction: "owner", clientPhone: "daily summary", body: text });
+        await logMessage({ salonId: salon.id, direction: "owner", clientPhone: SUMMARY_PHONE, body: text });
         return { salon: salon.name, status: sent.ok ? "sent" : "failed" };
       }),
     );

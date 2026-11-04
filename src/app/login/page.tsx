@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LoginForm } from "./login-form";
 
 export default function LoginPage() {
@@ -8,6 +9,11 @@ export default function LoginPage() {
         <p className="text-sm text-neutral-500">Sign in to manage your salon.</p>
       </div>
       <LoginForm />
+      <p className="flex gap-4 text-xs text-neutral-500">
+        <Link href="/privacy" className="underline">Privacy</Link>
+        <Link href="/terms" className="underline">Terms</Link>
+        <Link href="/support" className="underline">Support</Link>
+      </p>
     </main>
   );
 }

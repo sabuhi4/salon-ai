@@ -92,6 +92,23 @@ export async function updateService(_prev: ActionState, formData: FormData): Pro
   });
 }
 
+export async function setMessageResolved(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const id = IdSchema.safeParse(formData.get("id"));
+  if (!id.success) return fail("Unknown message.");
+  const resolved = formData.get("resolved") === "true";
+
+  return run(async () => {
+    const { supabase, salonId } = await requireOwnerSalon();
+    const { error } = await supabase
+      .from("messages")
+      .update({ resolved_at: resolved ? new Date().toISOString() : null })
+      .eq("id", id.data)
+      .eq("salon_id", salonId)
+      .eq("needs_owner", true);
+    return error ? fail("Could not update message.") : { ok: true, message: "" };
+  });
+}
+
 export async function deleteService(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const id = IdSchema.safeParse(formData.get("id"));
   if (!id.success) return fail("Unknown service.");

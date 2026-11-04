@@ -2,7 +2,14 @@
 
 import { useActionState } from "react";
 import type { Salon, Service } from "@/lib/salon";
-import { type ActionState, addService, deleteService, updateSalon, updateService } from "./actions";
+import {
+  type ActionState,
+  addService,
+  deleteService,
+  setMessageResolved,
+  updateSalon,
+  updateService,
+} from "./actions";
 
 const idle: ActionState = { ok: true, message: "" };
 
@@ -72,6 +79,33 @@ export function ServiceRow({ service }: { service: Service }) {
       </form>
       <Status state={deleteState.ok ? saveState : deleteState} />
     </li>
+  );
+}
+
+export function ResolveButton({ id, resolved }: { id: string; resolved: boolean }) {
+  const [state, formAction, pending] = useActionState(setMessageResolved, idle);
+
+  return (
+    <form action={formAction} className="flex items-center gap-2">
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="resolved" value={String(!resolved)} />
+      {resolved ? (
+        <>
+          <span className="rounded bg-green-100 px-1.5 py-0.5 text-green-800">Done ✓</span>
+          <button type="submit" disabled={pending} className="text-xs text-neutral-500 underline">
+            {pending ? "…" : "Undo"}
+          </button>
+        </>
+      ) : (
+        <>
+          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Needs you</span>
+          <button type="submit" disabled={pending} className="btn-secondary px-2 py-0.5 text-xs">
+            {pending ? "…" : "Mark as done"}
+          </button>
+        </>
+      )}
+      {!state.ok && <span className="text-xs text-red-600">{state.message}</span>}
+    </form>
   );
 }
 

@@ -2,6 +2,8 @@ import { z } from "zod";
 import { MISSED_CALL_PREFIX } from "@/lib/salon";
 import { createAdminClient } from "@/lib/supabase/server";
 
+export const SUMMARY_PHONE = "daily summary";
+
 const MAX_ITEMS = 5;
 const MAX_NOTE = 80;
 
@@ -16,6 +18,7 @@ const SummaryRowSchema = z.object({
       body: z.string(),
       needs_owner: z.boolean(),
       owner_note: z.string().nullable(),
+      resolved_at: z.string().nullable(),
     }),
   ),
 });
@@ -26,7 +29,7 @@ export type SalonActivity = z.infer<typeof SummaryRowSchema>;
 export const getActivitySince = async (since: Date): Promise<SalonActivity[]> => {
   const { data, error } = await createAdminClient()
     .from("salons")
-    .select("id, name, owner_phone, messages(direction, client_phone, body, needs_owner, owner_note)")
+    .select("id, name, owner_phone, messages(direction, client_phone, body, needs_owner, owner_note, resolved_at)")
     .not("owner_phone", "is", null)
     .gte("messages.created_at", since.toISOString());
   if (error) throw error;
@@ -40,13 +43,14 @@ const shorten =(text: string, max: number): string =>
 
 // Plain-text SMS for the owner, or null when there was no activity.
 export const buildSummary = (salon: SalonActivity, dashboardUrl: string): string | null => {
-  const { messages } = salon;
+  // Earlier summaries are logged too; they are not activity.
+  const messages = salon.messages.filter((m) => m.client_phone !== SUMMARY_PHONE);
   if (messages.length === 0) return null;
 
   const missedCalls = messages.filter((m) => m.direction === "out" && m.body.startsWith(MISSED_CALL_PREFIX)).length;
   const clientTexts = messages.filter((m) => m.direction === "in").length;
   const aiReplies = messages.filter((m) => m.direction === "out" && !m.body.startsWith(MISSED_CALL_PREFIX)).length;
-  const needsYou = messages.filter((m) => m.direction === "out" && m.needs_owner);
+  const needsYou = messages.filter((m) => m.direction === "out" && m.needs_owner && !m.resolved_at);
 
   const lines = [
     `[${salon.name}] Last 24h: ${count(missedCalls, "missed call", "missed calls")} texted back, ` +

@@ -1,6 +1,6 @@
 # Salon AI - Project Overview
 
-<!-- blueprint:source-hash 6cfb2dfc7d547d2e3e8433745c77896564a1e51eef188be2542ef9e7d8cc5c5c -->
+<!-- blueprint:source-hash d724eb4d45fecd549b79dba9c26a26bed3c693db926ea1db31f0e0e42e8ef59a -->
 
 > Missed-call text-back and AI SMS replies for small salons.
 
@@ -44,6 +44,9 @@ off to the owner when the AI cannot help.
    support tickets. Add salon invites the owner by email and saves a Twilio number
    bought and set up by hand (no automatic purchase).
 8. [x] **Navigation panel** - shared navigation between app pages.
+9. [x] **Public landing page** - `/` for salon owners from Instagram: what Salon AI
+   does, demo video, price, and a "Message us on Instagram" button
+   (@northfieldlabs.ai). No personal data, no town name; Log in link for owners.
 
 ## Data model
 
@@ -113,6 +116,7 @@ yet.
 Plain, simple shadcn/ui dashboard for busy, non-technical owners; light and dark
 themes.
 
+- `/` - public landing page (feature 9; today `/` redirects to `/dashboard`)
 - `/login`, `/forgot-password`, `/reset-password`, `/auth/confirm` - auth
 - `/dashboard` - stats, conversations, salon and services forms
 - `/admin` - operator area (salons, support tickets)
@@ -123,6 +127,9 @@ themes.
 Navigation: one shared sticky top bar on `/dashboard` and `/admin` with links to
 dashboard sections (Overview, Conversations, Services, Salon info), an Admin link
 for operators only, and Sign out. On phones the links scroll sideways in a second row.
+
+Public pages never show personal data: operator "Northfield Labs" (USA),
+contact northfieldlabs.ai@gmail.com.
 
 ## Deployment
 

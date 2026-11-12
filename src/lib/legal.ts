@@ -4,5 +4,5 @@ export const LEGAL = {
   operator: "Northfield Labs",
   contactEmail: "northfieldlabs.ai@gmail.com",
   location: "USA",
-  updated: "November 1, 2026",
+  updated: "November 11, 2026",
 } as const;

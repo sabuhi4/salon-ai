@@ -82,6 +82,13 @@ Navigation is a shared **top bar** (decided 2026-11-11, not a sidebar) on `/dash
 and `/admin`: links jump to dashboard sections (Overview, Conversations, Services,
 Salon info), operators also see an Admin link, plus Sign out. No separate pages.
 
+Public landing page at `/` (decided 2026-11-11) for salon owners who find us on
+Instagram: what Salon AI does, the demo video, the price, and a "Message us on
+Instagram" button (@northfieldlabs.ai). It shows no personal data and no town
+name; signed-in owners use the Log in link. Public pages never show personal
+data: operator "Northfield Labs" (USA), contact northfieldlabs.ai@gmail.com
+(decided 2026-11-11).
+
 ## 8. Deployment - Where and how will this ship?
 
 - Host: Vercel (`salon-ai-beta-rust.vercel.app`)

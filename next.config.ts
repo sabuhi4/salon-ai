@@ -4,8 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // Redirect here instead of in a page, so "/" has nothing to prerender.
-  redirects: async () => [{ source: "/", destination: "/dashboard", permanent: false }],
   turbopack: {
     rules: {
       "*.css": {

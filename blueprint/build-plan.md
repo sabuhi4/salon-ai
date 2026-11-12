@@ -26,3 +26,4 @@ Shipped features are checked (from git history and the code). New items are unch
 - [x] 6. **Forgot and reset password** - email reset flow via Supabase Auth
 - [x] 7. **Admin for many salons** - operator area to add and manage salons and see support tickets
 - [x] 8. **Navigation panel** - shared navigation between app pages
+- [x] 9. **Public landing page** - `/` for salon owners: what Salon AI does, demo video, price, Instagram contact

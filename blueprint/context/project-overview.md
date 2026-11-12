@@ -1,6 +1,6 @@
 # Salon AI - Project Overview
 
-<!-- blueprint:source-hash 815356fad5a7cbe565b9d8fe971bdae2974837cce1db13956760bd70a4ec9602 -->
+<!-- blueprint:source-hash 8d511c83a8e4e010aa83baae1a6dabc81cbff49ca602fb7264585116ee2b48a0 -->
 
 > Missed-call text-back and AI SMS replies for small salons.
 
@@ -17,7 +17,7 @@ off to the owner when the AI cannot help.
   salon info and services. One owner account per salon.
 - **Salon client** - anonymous; uses SMS and phone only, never signs in.
 - **Operator (Sabuhi)** - sets up salons and Twilio numbers, reads support
-  tickets. No in-app operator access yet (feature 7).
+  tickets in the `/admin` area (feature 7).
 
 ## Usage model
 
@@ -40,9 +40,9 @@ off to the owner when the AI cannot help.
    privacy, terms, support tickets.
 5. [x] **shadcn/ui restyle** - dashboard, login, and public pages.
 6. [x] **Forgot and reset password** - Supabase email reset flow.
-7. [ ] **Admin for many salons** - operator area to add and manage salons and see
+7. [x] **Admin for many salons** - operator area to add and manage salons and see
    support tickets.
-8. [ ] **Navigation panel** - shared navigation between app pages.
+8. [x] **Navigation panel** - shared navigation between app pages.
 
 ## Data model
 
@@ -87,7 +87,8 @@ applied ones.
 - `status` (`open` | `closed`, default `open`), `created_at`
 - RLS on with no policies: server (secret key) only
 
-> TODO - feature 7 needs a way to mark the operator account; not decided.
+Operator access has no table or column: a confirmed email listed in the
+`ADMIN_EMAILS` env var is the operator.
 
 ## Tech stack
 
@@ -113,11 +114,14 @@ themes.
 
 - `/login`, `/forgot-password`, `/reset-password`, `/auth/confirm` - auth
 - `/dashboard` - stats, conversations, salon and services forms
+- `/admin` - operator area (salons, support tickets)
 - `/privacy`, `/terms`, `/support` - public pages (carrier approval)
 - `/api/twilio/voice`, `/api/twilio/sms` - Twilio webhooks
 - `/api/cron/summary` - nightly summary
 
-> TODO - navigation panel style (sidebar or top bar) for feature 8.
+Navigation: one shared sticky top bar on `/dashboard` and `/admin` with links to
+dashboard sections (Overview, Conversations, Services, Salon info), an Admin link
+for operators only, and Sign out. On phones the links scroll sideways in a second row.
 
 ## Deployment
 
@@ -127,7 +131,7 @@ themes.
 - **Env:** `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `TWILIO_ACCOUNT_SID`,
   `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
-  `PUBLIC_BASE_URL`, `CRON_SECRET`
+  `PUBLIC_BASE_URL`, `CRON_SECRET`, `ADMIN_EMAILS`
 - **Database:** Supabase project `salon-ai` (us-west-2); migrations by hand in
   SQL Editor
 - **SMS:** carrier (A2P) approval takes about 2-3 weeks per number
@@ -136,7 +140,5 @@ themes.
 
 > Resolve in `project-plan.md`, then re-run `/overview`.
 
-- How the operator signs in to the admin area (role, allow-listed email, other).
-- Navigation panel look (sidebar or top bar).
 - Feature 7 says "add salons"; adding a salon today means a Supabase auth user
   and a Twilio number. Which parts the admin area should do is not stated.

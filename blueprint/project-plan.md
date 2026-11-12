@@ -34,9 +34,6 @@ Already shipped:
 - Nightly owner summary SMS via Vercel Cron
 - Supabase email/password auth with forgot and reset password
 - Public privacy, terms, and support ticket pages (needed for carrier approval)
-
-Next:
-
 - Admin area for the operator to manage many salons
 - Navigation panel for the app
 
@@ -78,7 +75,9 @@ for a Google review or a short quote in return. No billing is built yet.
 Simple, plain dashboard for busy, non-technical owners: shadcn/ui cards, short
 labels, light and dark themes.
 
-> TODO (confirm) - any preferred look for the new navigation panel (sidebar or top bar).
+Navigation is a shared **top bar** (decided 2026-11-11, not a sidebar) on `/dashboard`
+and `/admin`: links jump to dashboard sections (Overview, Conversations, Services,
+Salon info), operators also see an Admin link, plus Sign out. No separate pages.
 
 ## 8. Deployment - Where and how will this ship?
 
@@ -89,7 +88,7 @@ labels, light and dark themes.
 - Env vars: `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `TWILIO_ACCOUNT_SID`,
   `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
-  `PUBLIC_BASE_URL`, `CRON_SECRET`
+  `PUBLIC_BASE_URL`, `CRON_SECRET`, `ADMIN_EMAILS`
 - Database: Supabase project `salon-ai` (us-west-2); migrations are run by hand
   in the SQL Editor
 - Carrier (A2P) approval for the SMS number takes about 2-3 weeks
@@ -102,5 +101,6 @@ labels, light and dark themes.
 - Client phone numbers and message text are personal data; SMS opt-out keywords
   (STOP, HELP, etc.) are left to Twilio
 
-> TODO (confirm) - how the operator signs in to the admin area (separate role,
-> allow-listed email, or other).
+- The operator signs in with the normal Supabase login. Admin access needs a
+  confirmed email that is in the `ADMIN_EMAILS` env allow-list; there is no
+  role column in the database.

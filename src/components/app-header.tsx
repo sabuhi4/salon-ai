@@ -46,7 +46,7 @@ export function AppHeader({ page }: Readonly<{ page: Page }>) {
         </div>
         <nav
           aria-label="Main"
-          className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 pb-2 sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:justify-center sm:p-0"
+          className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto overflow-y-hidden px-4 pb-2 sm:order-none sm:overflow-visible sm:mx-0 sm:w-auto sm:flex-1 sm:justify-center sm:p-0"
         >
           {SECTION_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={linkClass}>

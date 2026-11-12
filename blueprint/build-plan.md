@@ -25,4 +25,4 @@ Shipped features are checked (from git history and the code). New items are unch
 - [x] 5. **shadcn/ui restyle** - dashboard, login, and public pages on shadcn/ui
 - [x] 6. **Forgot and reset password** - email reset flow via Supabase Auth
 - [x] 7. **Admin for many salons** - operator area to add and manage salons and see support tickets
-- [ ] 8. **Navigation panel** - shared navigation between app pages
+- [x] 8. **Navigation panel** - shared navigation between app pages

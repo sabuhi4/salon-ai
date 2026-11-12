@@ -1,15 +1,12 @@
-import { LogOut } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
-import { Brand } from "@/components/brand";
+import { AppHeader } from "@/components/app-header";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAdminUser } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/server";
-import { signOut } from "../login/actions";
 import { type Topic, TOPICS } from "../support/topics";
 import { AddSalonForm, CloseTicketButton, SalonNumbersForm } from "./forms";
 
@@ -184,16 +181,7 @@ async function Admin() {
 export default function AdminPage() {
   return (
     <div className="flex flex-1 flex-col bg-muted/40">
-      <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-          <Brand href="/admin" />
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" size="sm">
-              <LogOut /> Sign out
-            </Button>
-          </form>
-        </div>
-      </header>
+      <AppHeader page="admin" />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
         <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
           <Admin />

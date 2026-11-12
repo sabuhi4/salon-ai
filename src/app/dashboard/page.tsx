@@ -1,13 +1,10 @@
-import { LogOut } from "lucide-react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Brand } from "@/components/brand";
-import { Button } from "@/components/ui/button";
+import { AppHeader } from "@/components/app-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "../login/actions";
 import { Conversations, type MessageRow } from "./conversations";
 import { SalonForm } from "./forms";
 import { ServicesTable } from "./services-table";
@@ -65,18 +62,20 @@ async function Dashboard() {
 
   return (
     <>
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">{salon.name}</h1>
-        <p className="text-sm text-muted-foreground">Your AI answers missed calls and texts for you.</p>
-      </div>
+      <section id="overview" className="flex scroll-mt-28 flex-col gap-6 sm:scroll-mt-20">
+        <div>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">{salon.name}</h1>
+          <p className="text-sm text-muted-foreground">Your AI answers missed calls and texts for you.</p>
+        </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        {stats.map((s) => (
-          <Stat key={s.label} {...s} />
-        ))}
-      </div>
+        <div className="grid grid-cols-3 gap-3">
+          {stats.map((s) => (
+            <Stat key={s.label} {...s} />
+          ))}
+        </div>
+      </section>
 
-      <Card>
+      <Card id="conversations" className="scroll-mt-28 sm:scroll-mt-20">
         <CardHeader>
           <CardTitle>Conversations</CardTitle>
           <CardDescription>Chats that need you are open and at the top.</CardDescription>
@@ -86,7 +85,7 @@ async function Dashboard() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="services" className="scroll-mt-28 sm:scroll-mt-20">
         <CardHeader>
           <CardTitle>Services and prices</CardTitle>
           <CardDescription>The AI uses these to answer price questions.</CardDescription>
@@ -96,7 +95,7 @@ async function Dashboard() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="salon-info" className="scroll-mt-28 sm:scroll-mt-20">
         <CardHeader>
           <CardTitle>Salon info</CardTitle>
           <CardDescription>Hours, address and booking link the AI shares with clients.</CardDescription>
@@ -112,16 +111,7 @@ async function Dashboard() {
 export default function DashboardPage() {
   return (
     <div className="flex flex-1 flex-col bg-muted/40">
-      <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
-          <Brand />
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" size="sm">
-              <LogOut /> Sign out
-            </Button>
-          </form>
-        </div>
-      </header>
+      <AppHeader page="dashboard" />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
         <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
           <Dashboard />

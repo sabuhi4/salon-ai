@@ -1,0 +1,68 @@
+import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { signOut } from "@/app/login/actions";
+import { Brand } from "@/components/brand";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { getAdminUser } from "@/lib/admin";
+
+type Page = "dashboard" | "admin";
+
+// Dashboard sections, in page order. Full paths so they also work from /admin.
+const SECTION_LINKS = [
+  { href: "/dashboard#overview", label: "Overview" },
+  { href: "/dashboard#conversations", label: "Conversations" },
+  { href: "/dashboard#services", label: "Services" },
+  { href: "/dashboard#salon-info", label: "Salon info" },
+] as const;
+
+const linkClass = buttonVariants({ variant: "ghost", size: "sm" });
+
+// Only operators see this link. It is a convenience: /admin checks access itself.
+// It reads the session, so it renders at request time inside its own Suspense.
+async function AdminLink({ page }: Readonly<{ page: Page }>) {
+  await connection();
+  try {
+    const { isAdmin } = await getAdminUser();
+    if (!isAdmin) return null;
+  } catch {
+    // Missing admin config or a failed user lookup hides the link; the page still works.
+    return null;
+  }
+  return (
+    <Link href="/admin" className={linkClass} aria-current={page === "admin" ? "page" : undefined}>
+      Admin
+    </Link>
+  );
+}
+
+export function AppHeader({ page }: Readonly<{ page: Page }>) {
+  return (
+    <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-2 px-4 sm:flex-nowrap">
+        <div className="flex h-14 items-center">
+          <Brand href={page === "admin" ? "/admin" : "/dashboard"} />
+        </div>
+        <nav
+          aria-label="Main"
+          className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 pb-2 sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:justify-center sm:p-0"
+        >
+          {SECTION_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className={linkClass}>
+              {link.label}
+            </Link>
+          ))}
+          <Suspense fallback={null}>
+            <AdminLink page={page} />
+          </Suspense>
+        </nav>
+        <form action={signOut}>
+          <Button type="submit" variant="ghost" size="sm">
+            <LogOut /> Sign out
+          </Button>
+        </form>
+      </div>
+    </header>
+  );
+}

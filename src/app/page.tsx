@@ -38,7 +38,7 @@ const InstagramButton = () => (
     href={INSTAGRAM_DM_URL}
     target="_blank"
     rel="noopener noreferrer"
-    className={buttonVariants({ size: "lg", className: "px-4" })}
+    className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}
   >
     <MessageCircle /> Message us on Instagram
   </a>
@@ -50,7 +50,11 @@ export default function LandingPage() {
       <header className="border-b bg-background">
         <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-4">
           <Brand href="/" />
-          <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <Link href="/login" className={buttonVariants({
+              variant: "ghost",
+              size: "lg",
+              className: "relative after:absolute after:inset-x-0 after:-inset-y-1",
+            })}>
             Log in
           </Link>
         </div>
@@ -80,7 +84,7 @@ export default function LandingPage() {
             preload="metadata"
             poster="/demo/salon-ai-demo-poster.jpg"
             aria-label="Demo: a missed call gets a text, the AI answers a price question, and a cancellation goes to the owner"
-            className="aspect-video w-full rounded-xl bg-background ring-1 ring-foreground/10"
+            className="aspect-video w-full rounded-xl bg-background outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
           >
             <source src="/demo/salon-ai-demo.mp4" type="video/mp4" />
             Your browser can&apos;t play this video.
@@ -98,7 +102,7 @@ export default function LandingPage() {
                   <CardHeader>
                     <step.icon className="size-5 text-primary" aria-hidden />
                     <CardTitle>{step.title}</CardTitle>
-                    <CardDescription>{step.text}</CardDescription>
+                    <CardDescription className="text-pretty">{step.text}</CardDescription>
                   </CardHeader>
                 </Card>
               </li>

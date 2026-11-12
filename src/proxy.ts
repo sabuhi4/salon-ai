@@ -10,6 +10,8 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
+  // Cache headers Supabase sends with refreshed session cookies (for example Cache-Control: no-store).
+  let sessionHeaders: Record<string, string> = {};
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -18,6 +20,7 @@ export async function proxy(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        sessionHeaders = headers;
         Object.entries(headers).forEach(([header, value]) => response.headers.set(header, value));
       },
     },
@@ -36,6 +39,8 @@ export async function proxy(request: NextRequest) {
   if (data?.claims && pathname.startsWith("/admin") && !getAdminEnv().ADMIN_EMAILS.includes(email)) {
     const notFound = NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
     response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
+    // Only the Supabase headers: response.headers also holds Next internals like x-middleware-next.
+    Object.entries(sessionHeaders).forEach(([header, value]) => notFound.headers.set(header, value));
     return notFound;
   }
   return response;

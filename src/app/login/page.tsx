@@ -6,7 +6,7 @@ import { LoginForm } from "./login-form";
 export default function LoginPage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-muted/40 px-4 py-12">
-      <Brand href="/login" />
+      <Brand href="/" />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>

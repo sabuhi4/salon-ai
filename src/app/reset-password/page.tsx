@@ -5,7 +5,7 @@ import { ResetForm } from "./reset-form";
 export default function ResetPasswordPage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-muted/40 px-4 py-12">
-      <Brand href="/login" />
+      <Brand href="/" />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Set a new password</CardTitle>

@@ -8,7 +8,7 @@ export function LegalPage({ title, children, showUpdated = true }: { title: stri
     <div className="flex flex-1 flex-col bg-muted/40">
       <header className="border-b bg-background">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center px-4">
-          <Brand href="/support" />
+          <Brand href="/" />
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">

@@ -1,6 +1,6 @@
 # Salon AI - Project Overview
 
-<!-- blueprint:source-hash 8d511c83a8e4e010aa83baae1a6dabc81cbff49ca602fb7264585116ee2b48a0 -->
+<!-- blueprint:source-hash 6cfb2dfc7d547d2e3e8433745c77896564a1e51eef188be2542ef9e7d8cc5c5c -->
 
 > Missed-call text-back and AI SMS replies for small salons.
 
@@ -41,7 +41,8 @@ off to the owner when the AI cannot help.
 5. [x] **shadcn/ui restyle** - dashboard, login, and public pages.
 6. [x] **Forgot and reset password** - Supabase email reset flow.
 7. [x] **Admin for many salons** - operator area to add and manage salons and see
-   support tickets.
+   support tickets. Add salon invites the owner by email and saves a Twilio number
+   bought and set up by hand (no automatic purchase).
 8. [x] **Navigation panel** - shared navigation between app pages.
 
 ## Data model
@@ -140,5 +141,4 @@ for operators only, and Sign out. On phones the links scroll sideways in a secon
 
 > Resolve in `project-plan.md`, then re-run `/overview`.
 
-- Feature 7 says "add salons"; adding a salon today means a Supabase auth user
-  and a Twilio number. Which parts the admin area should do is not stated.
+- None right now.

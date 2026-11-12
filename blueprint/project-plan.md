@@ -34,7 +34,10 @@ Already shipped:
 - Nightly owner summary SMS via Vercel Cron
 - Supabase email/password auth with forgot and reset password
 - Public privacy, terms, and support ticket pages (needed for carrier approval)
-- Admin area for the operator to manage many salons
+- Admin area for the operator to manage many salons. "Add salon" sends the owner
+  an invite email (this creates their login) and saves a Twilio number the
+  operator bought and set up by hand in Twilio (decided 2026-11-11: no automatic
+  number purchase or webhook setup)
 - Navigation panel for the app
 
 ## 4. Data - What are we storing?

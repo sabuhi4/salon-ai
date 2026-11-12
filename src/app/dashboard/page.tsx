@@ -9,7 +9,8 @@ import { SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 import { Conversations, type MessageRow } from "./conversations";
-import { AddServiceForm, SalonForm, ServiceRow } from "./forms";
+import { SalonForm } from "./forms";
+import { ServicesTable } from "./services-table";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -91,12 +92,7 @@ async function Dashboard() {
           <CardDescription>The AI uses these to answer price questions.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="flex flex-col gap-2 pb-4">
-            {salon.services.map((service) => (
-              <ServiceRow key={service.id} service={service} />
-            ))}
-          </ul>
-          <AddServiceForm />
+          <ServicesTable services={salon.services} />
         </CardContent>
       </Card>
 

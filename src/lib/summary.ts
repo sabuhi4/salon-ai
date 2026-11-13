@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { MISSED_CALL_PREFIX } from "@/lib/salon";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const SUMMARY_PHONE = "daily summary";
@@ -19,6 +18,7 @@ const SummaryRowSchema = z.object({
       needs_owner: z.boolean(),
       owner_note: z.string().nullable(),
       resolved_at: z.string().nullable(),
+      missed_call: z.boolean(),
     }),
   ),
 });
@@ -29,7 +29,7 @@ export type SalonActivity = z.infer<typeof SummaryRowSchema>;
 export const getActivitySince = async (since: Date): Promise<SalonActivity[]> => {
   const { data, error } = await createAdminClient()
     .from("salons")
-    .select("id, name, owner_phone, messages(direction, client_phone, body, needs_owner, owner_note, resolved_at)")
+    .select("id, name, owner_phone, messages(direction, client_phone, body, needs_owner, owner_note, resolved_at, missed_call)")
     .not("owner_phone", "is", null)
     .gte("messages.created_at", since.toISOString());
   if (error) throw error;
@@ -47,9 +47,9 @@ export const buildSummary = (salon: SalonActivity, dashboardUrl: string): string
   const messages = salon.messages.filter((m) => m.client_phone !== SUMMARY_PHONE);
   if (messages.length === 0) return null;
 
-  const missedCalls = messages.filter((m) => m.direction === "out" && m.body.startsWith(MISSED_CALL_PREFIX)).length;
+  const missedCalls = messages.filter((m) => m.direction === "out" && m.missed_call).length;
   const clientTexts = messages.filter((m) => m.direction === "in").length;
-  const aiReplies = messages.filter((m) => m.direction === "out" && !m.body.startsWith(MISSED_CALL_PREFIX)).length;
+  const aiReplies = messages.filter((m) => m.direction === "out" && !m.missed_call).length;
   const needsYou = messages.filter((m) => m.needs_owner && !m.resolved_at);
 
   const lines = [

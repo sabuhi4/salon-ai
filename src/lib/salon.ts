@@ -12,6 +12,7 @@ export type Salon = Readonly<{
   services: readonly Service[];
   notes: readonly string[];
   aiPaused: boolean;
+  missedCallText: string;
 }>;
 
 // Shape of a `salons` row joined with its `services`, as returned by Supabase.
@@ -24,10 +25,11 @@ export const SalonRowSchema = z.object({
   hours: z.array(z.string()),
   notes: z.array(z.string()),
   ai_paused: z.boolean(),
+  missed_call_text: z.string(),
   services: z.array(z.object({ id: z.string(), name: z.string(), price: z.string(), minutes: z.number() })),
 });
 
-export const SALON_SELECT = "id, name, address, booking_url, owner_phone, hours, notes, ai_paused, services(id, name, price, minutes)";
+export const SALON_SELECT = "id, name, address, booking_url, owner_phone, hours, notes, ai_paused, missed_call_text, services(id, name, price, minutes)";
 
 export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   id: row.id,
@@ -38,16 +40,28 @@ export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   hours: row.hours,
   notes: row.notes,
   aiPaused: row.ai_paused,
+  missedCallText: row.missed_call_text,
   services: [...row.services].sort((a, b) => a.name.localeCompare(b.name)),
 });
 
-// The nightly summary counts missed calls by this prefix.
-export const MISSED_CALL_PREFIX = "Hi! Sorry we missed your call";
+// Carriers require an opt-out line, so it ends every missed-call text.
+export const STOP_LINE = "Reply STOP to opt out.";
+export const MISSED_CALL_MAX = 300;
+const ENDS_WITH_STOP = /reply stop to opt out\.?$/i;
 
-export const missedCallText = (salon: Salon): string =>
-  `${MISSED_CALL_PREFIX} at ${salon.name}. ` +
-  (salon.bookingUrl ? `You can book here: ${salon.bookingUrl} or reply ` : "Reply ") +
-  `to this text with any question. Reply STOP to opt out.`;
+type MissedCallSalon = Pick<Salon, "name" | "bookingUrl" | "missedCallText">;
+
+// Owner's own text plus the STOP line, or the default text when the owner left it empty.
+// Pure, so the dashboard preview shows exactly what the voice webhook sends.
+export const buildMissedCallText = (salon: MissedCallSalon): string => {
+  const custom = salon.missedCallText.trim();
+  if (custom) return ENDS_WITH_STOP.test(custom) ? custom : `${custom} ${STOP_LINE}`;
+  return (
+    `Hi! Sorry we missed your call at ${salon.name}. ` +
+    (salon.bookingUrl ? `You can book here: ${salon.bookingUrl} or reply ` : "Reply ") +
+    `to this text with any question. ${STOP_LINE}`
+  );
+};
 
 export const salonInfoText = (salon: Salon): string =>
   [

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { MISSED_CALL_MAX } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { ok: boolean; message: string };
@@ -26,6 +27,8 @@ const ServiceSchema = z.object({
   price: z.string().trim().min(1, "Price is required.").max(40),
   minutes: z.coerce.number().int().min(5, "Minutes must be 5–600.").max(600, "Minutes must be 5–600."),
 });
+
+const MissedCallTextSchema = z.string().trim().max(MISSED_CALL_MAX, `Use at most ${MISSED_CALL_MAX} characters.`);
 
 const IdSchema = z.uuid();
 
@@ -131,5 +134,19 @@ export async function setAiPaused(_prev: ActionState, formData: FormData): Promi
       .update({ ai_paused: paused.data === "true" })
       .eq("id", salonId);
     return error ? fail("Could not change the AI setting.") : { ok: true, message: "" };
+  });
+}
+
+export async function setMissedCallText(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  // The "Use default text" button sends reset=true; an empty text means the default.
+  const reset = formData.get("reset") === "true";
+  const text = MissedCallTextSchema.safeParse(reset ? "" : (formData.get("missedCallText") ?? ""));
+  if (!text.success) return fail(firstIssue(text.error));
+
+  return run(async () => {
+    const { supabase, salonId } = await requireOwnerSalon();
+    const { error } = await supabase.from("salons").update({ missed_call_text: text.data }).eq("id", salonId);
+    if (error) return fail("Could not save the missed-call text.");
+    return { ok: true, message: text.data ? "Saved." : "Saved. Using the default text." };
   });
 }

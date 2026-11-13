@@ -50,6 +50,9 @@ off to the owner when the AI cannot help.
 10. [ ] **Pause AI switch** - owner turns AI text replies off and on from the
    dashboard. While paused: the missed-call text still goes out; client texts are
    saved but get no AI reply; the owner gets an SMS alert for each client text.
+11. [ ] **Edit the missed-call text** - owner writes their own missed-call text
+   (max 300 chars) on the dashboard with a live preview; the app always adds
+   "Reply STOP to opt out."; empty means the default text.
 
 ## Data model
 
@@ -68,9 +71,11 @@ applied ones.
 - `hours`, `notes` (text[])
 - `ai_paused` (bool, default `false`) - feature 10; owner on/off switch for AI
   replies (new migration)
+- `missed_call_text` (text, default `''`, max 300) - feature 11; owner's own
+  missed-call text, empty = default (migration 0005)
 - `created_at` (timestamptz)
 - RLS: owner selects/updates own row; owners may update only `name, address,
-  booking_url, owner_phone, hours, notes` (feature 10 adds `ai_paused`)
+  booking_url, owner_phone, hours, notes` (feature 10 adds `ai_paused`, feature 11 adds `missed_call_text`)
 
 ### services
 
@@ -86,6 +91,8 @@ applied ones.
 - `client_phone` (text), `body` (text)
 - `needs_owner` (bool), `owner_note` (text, nullable)
 - `resolved_at` (timestamptz, nullable) - set by mark-as-done
+- `missed_call` (bool, default `false`) - feature 11; set by the voice webhook,
+  the nightly summary counts missed calls by it (old rows backfilled)
 - `created_at`; index `(salon_id, created_at desc)`
 - RLS: owner reads own; may update only `resolved_at`. Inserts are server-only.
 

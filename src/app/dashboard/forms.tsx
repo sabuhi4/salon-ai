@@ -1,14 +1,14 @@
 "use client";
 
 import { Check, Undo2 } from "lucide-react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Field } from "@/components/field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { Salon } from "@/lib/salon";
-import { type ActionState, setAiPaused, setMessageResolved, updateSalon } from "./actions";
+import { buildMissedCallText, MISSED_CALL_MAX, type Salon, STOP_LINE } from "@/lib/salon";
+import { type ActionState, setAiPaused, setMessageResolved, setMissedCallText, updateSalon } from "./actions";
 
 const idle: ActionState = { ok: true, message: "" };
 
@@ -106,6 +106,52 @@ export function AiSwitch({ paused, hasOwnerPhone }: { paused: boolean; hasOwnerP
       {paused && !hasOwnerPhone && (
         <p className="text-sm text-amber-700 dark:text-amber-400">Add your mobile in Salon info so we can text you.</p>
       )}
+    </form>
+  );
+}
+
+export function MissedCallForm({ salon }: { salon: Salon }) {
+  const [state, formAction, pending] = useActionState(setMissedCallText, idle);
+  const [text, setText] = useState(salon.missedCallText);
+  const defaultText = buildMissedCallText({ ...salon, missedCallText: "" });
+  const preview = buildMissedCallText({ ...salon, missedCallText: text });
+
+  return (
+    <form action={formAction} className="flex flex-col gap-4">
+      <Field id="missed-call-text" label="Your text" hint={`Leave empty to use the default. We add "${STOP_LINE}" at the end.`}>
+        <Textarea
+          id="missed-call-text"
+          name="missedCallText"
+          rows={4}
+          maxLength={MISSED_CALL_MAX}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={defaultText}
+        />
+      </Field>
+      <p className="-mt-2 text-xs text-muted-foreground tabular-nums">
+        {text.trim().length} / {MISSED_CALL_MAX}
+      </p>
+      <div className="rounded-lg border bg-muted/50 p-3">
+        <p className="mb-1 text-xs font-medium text-muted-foreground">Clients get:</p>
+        <p className="text-sm whitespace-pre-wrap">{preview}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save text"}
+        </Button>
+        <Button
+          type="submit"
+          name="reset"
+          value="true"
+          variant="outline"
+          disabled={pending || (!text && !salon.missedCallText)}
+          onClick={() => setText("")}
+        >
+          Use default text
+        </Button>
+        <Status state={state} />
+      </div>
     </form>
   );
 }

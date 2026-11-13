@@ -10,6 +10,7 @@ export type NewMessage = Readonly<{
   body: string;
   needsOwner?: boolean;
   ownerNote?: string;
+  missedCall?: boolean;
 }>;
 
 // Finds the salon that owns the Twilio number a call or text came in on.
@@ -44,6 +45,7 @@ export const logMessage = async (message: NewMessage): Promise<void> => {
       body: message.body,
       needs_owner: message.needsOwner ?? false,
       owner_note: message.ownerNote ?? null,
+      missed_call: message.missedCall ?? false,
     });
     if (error) throw error;
   } catch (error) {

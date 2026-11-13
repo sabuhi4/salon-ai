@@ -1,6 +1,6 @@
 import twilio from "twilio";
 import { getSalonByNumber, logMessage } from "@/lib/db";
-import { missedCallText } from "@/lib/salon";
+import { buildMissedCallText } from "@/lib/salon";
 import { formToParams, isE164, isValidTwilioRequest, sendSms } from "@/lib/twilio";
 
 const PATH = "/api/twilio/voice";
@@ -25,10 +25,10 @@ export async function POST(request: Request): Promise<Response> {
       console.error("[voice] No salon for number:", params.To);
       voice.say("Sorry, this number is not in service.");
     } else if (isE164(caller)) {
-      const text = missedCallText(salon);
+      const text = buildMissedCallText(salon);
       const result = await sendSms(caller, text);
       if (!result.ok) console.error("[voice] SMS failed:", result.error);
-      await logMessage({ salonId: salon.id, direction: "out", clientPhone: caller, body: text });
+      await logMessage({ salonId: salon.id, direction: "out", clientPhone: caller, body: text, missedCall: true });
       voice.say(`Sorry we missed your call. We just sent you a text from ${salon.name}.`);
     } else {
       // Hidden or invalid caller ID: nothing to text back.

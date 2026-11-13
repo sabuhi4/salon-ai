@@ -12,6 +12,7 @@ type Page = "dashboard" | "admin";
 // Dashboard sections, in page order. Full paths so they also work from /admin.
 const SECTION_LINKS = [
   { href: "/dashboard#overview", label: "Overview" },
+  { href: "/dashboard#missed-call", label: "Missed calls" },
   { href: "/dashboard#conversations", label: "Conversations" },
   { href: "/dashboard#services", label: "Services" },
   { href: "/dashboard#salon-info", label: "Salon info" },
@@ -41,7 +42,7 @@ export function AppHeader({ page }: Readonly<{ page: Page }>) {
   return (
     <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-2 px-4 sm:flex-nowrap">
-        <div className="flex h-14 items-center">
+        <div className="flex h-14 shrink-0 items-center whitespace-nowrap">
           <Brand href={page === "admin" ? "/admin" : "/dashboard"} />
         </div>
         <nav

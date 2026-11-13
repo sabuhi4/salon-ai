@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 import { Conversations, type MessageRow } from "./conversations";
-import { AiSwitch, SalonForm } from "./forms";
+import { AiSwitch, MissedCallForm, SalonForm } from "./forms";
 import { ServicesTable } from "./services-table";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -80,6 +80,16 @@ async function Dashboard() {
           ))}
         </div>
       </section>
+
+      <Card id="missed-call" className="scroll-mt-28 sm:scroll-mt-20">
+        <CardHeader>
+          <CardTitle>Missed-call text</CardTitle>
+          <CardDescription>What a client gets when you miss their call.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <MissedCallForm salon={salon} />
+        </CardContent>
+      </Card>
 
       <Card id="conversations" className="scroll-mt-28 sm:scroll-mt-20">
         <CardHeader>

@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 import { Conversations, type MessageRow } from "./conversations";
-import { SalonForm } from "./forms";
+import { AiSwitch, SalonForm } from "./forms";
 import { ServicesTable } from "./services-table";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -65,8 +65,14 @@ async function Dashboard() {
       <section id="overview" className="flex scroll-mt-28 flex-col gap-6 sm:scroll-mt-20">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">{salon.name}</h1>
-          <p className="text-sm text-muted-foreground">Your AI answers missed calls and texts for you.</p>
+          <p className="text-sm text-muted-foreground">
+            {salon.aiPaused
+              ? "Your AI is paused. Missed calls still get a text."
+              : "Your AI answers missed calls and texts for you."}
+          </p>
         </div>
+
+        <AiSwitch paused={salon.aiPaused} hasOwnerPhone={Boolean(salon.ownerPhone)} />
 
         <div className="grid grid-cols-3 gap-3">
           {stats.map((s) => (

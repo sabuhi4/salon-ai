@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Salon } from "@/lib/salon";
-import { type ActionState, setMessageResolved, updateSalon } from "./actions";
+import { type ActionState, setAiPaused, setMessageResolved, updateSalon } from "./actions";
 
 const idle: ActionState = { ok: true, message: "" };
 
@@ -77,6 +77,35 @@ export function ResolveButton({ id, resolved }: { id: string; resolved: boolean 
         </>
       )}
       {!state.ok && <span className="text-xs text-destructive">{state.message}</span>}
+    </form>
+  );
+}
+
+export function AiSwitch({ paused, hasOwnerPhone }: { paused: boolean; hasOwnerPhone: boolean }) {
+  const [state, formAction, pending] = useActionState(setAiPaused, idle);
+
+  return (
+    <form action={formAction} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+      <input type="hidden" name="paused" value={String(!paused)} />
+      <div className="flex flex-wrap items-center gap-3">
+        {paused ? (
+          <Badge className="bg-amber-100 text-amber-800">AI is paused</Badge>
+        ) : (
+          <Badge className="bg-emerald-100 text-emerald-800">AI is on</Badge>
+        )}
+        <Button type="submit" variant={paused ? "default" : "outline"} size="sm" disabled={pending}>
+          {pending ? "Saving…" : paused ? "Turn AI back on" : "Pause AI"}
+        </Button>
+        <Status state={state} />
+      </div>
+      {paused && (
+        <p className="text-sm text-muted-foreground">
+          Clients get the missed-call text, but the AI does not answer texts. We text you each new message.
+        </p>
+      )}
+      {paused && !hasOwnerPhone && (
+        <p className="text-sm text-amber-700 dark:text-amber-400">Add your mobile in Salon info so we can text you.</p>
+      )}
     </form>
   );
 }

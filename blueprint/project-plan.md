@@ -40,12 +40,20 @@ Already shipped:
   number purchase or webhook setup)
 - Navigation panel for the app
 
+Next:
+
+- Pause AI switch (decided 2026-11-12): the owner turns AI text replies off and
+  on from the dashboard. While paused, the missed-call text still goes out;
+  client texts are saved but get no AI reply, and the owner gets an SMS alert
+  for each one so no message is missed.
+
 ## 4. Data - What are we storing?
 
 Supabase Postgres, migrations in `supabase/migrations/`:
 
 - `salons` - one per owner (`owner_id` unique): name, address, booking URL,
-  Twilio number, owner phone, hours, notes
+  Twilio number, owner phone, hours, notes, `ai_paused` (owner on/off switch for
+  AI replies)
 - `services` - per salon: name, price (text), minutes
 - `messages` - per salon: direction (`in`, `out`, `owner`), client phone, body,
   `needs_owner`, `owner_note`, `resolved_at`

@@ -46,8 +46,19 @@ export async function POST(request: Request): Promise<Response> {
       return twimlResponse(twiml.toString());
     }
 
+    if (!body || isKeyword(body)) {
+      await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body });
+      return twimlResponse(twiml.toString());
+    }
+
+    // AI paused by the owner: save the text as "Needs you", alert the owner, send no reply.
+    if (salon.aiPaused) {
+      await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body, needsOwner: true });
+      await notifyOwner(salon, from, `AI is paused. They texted: ${body.slice(0, 120)}`);
+      return twimlResponse(twiml.toString());
+    }
+
     await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body });
-    if (!body || isKeyword(body)) return twimlResponse(twiml.toString());
 
     const ai = await generateReply(salon, body);
     await logMessage({

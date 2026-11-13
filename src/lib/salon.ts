@@ -11,6 +11,7 @@ export type Salon = Readonly<{
   hours: readonly string[];
   services: readonly Service[];
   notes: readonly string[];
+  aiPaused: boolean;
 }>;
 
 // Shape of a `salons` row joined with its `services`, as returned by Supabase.
@@ -22,10 +23,11 @@ export const SalonRowSchema = z.object({
   owner_phone: z.string().nullable(),
   hours: z.array(z.string()),
   notes: z.array(z.string()),
+  ai_paused: z.boolean(),
   services: z.array(z.object({ id: z.string(), name: z.string(), price: z.string(), minutes: z.number() })),
 });
 
-export const SALON_SELECT = "id, name, address, booking_url, owner_phone, hours, notes, services(id, name, price, minutes)";
+export const SALON_SELECT = "id, name, address, booking_url, owner_phone, hours, notes, ai_paused, services(id, name, price, minutes)";
 
 export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   id: row.id,
@@ -35,6 +37,7 @@ export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   ownerPhone: row.owner_phone,
   hours: row.hours,
   notes: row.notes,
+  aiPaused: row.ai_paused,
   services: [...row.services].sort((a, b) => a.name.localeCompare(b.name)),
 });
 

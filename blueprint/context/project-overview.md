@@ -1,6 +1,6 @@
 # Salon AI - Project Overview
 
-<!-- blueprint:source-hash d724eb4d45fecd549b79dba9c26a26bed3c693db926ea1db31f0e0e42e8ef59a -->
+<!-- blueprint:source-hash 92f31e2b50e360ac56c0572a965944d17de01bc4a64166c733b37d8e9904fe87 -->
 
 > Missed-call text-back and AI SMS replies for small salons.
 
@@ -47,6 +47,9 @@ off to the owner when the AI cannot help.
 9. [x] **Public landing page** - `/` for salon owners from Instagram: what Salon AI
    does, demo video, price, and a "Message us on Instagram" button
    (@northfieldlabs.ai). No personal data, no town name; Log in link for owners.
+10. [ ] **Pause AI switch** - owner turns AI text replies off and on from the
+   dashboard. While paused: the missed-call text still goes out; client texts are
+   saved but get no AI reply; the owner gets an SMS alert for each client text.
 
 ## Data model
 
@@ -63,9 +66,11 @@ applied ones.
 - `twilio_number` (text, unique, nullable) - routes inbound calls/texts
 - `owner_phone` (text, nullable, E.164) - hand-off alerts and nightly summary
 - `hours`, `notes` (text[])
+- `ai_paused` (bool, default `false`) - feature 10; owner on/off switch for AI
+  replies (new migration)
 - `created_at` (timestamptz)
 - RLS: owner selects/updates own row; owners may update only `name, address,
-  booking_url, owner_phone, hours, notes`
+  booking_url, owner_phone, hours, notes` (feature 10 adds `ai_paused`)
 
 ### services
 
@@ -116,7 +121,7 @@ yet.
 Plain, simple shadcn/ui dashboard for busy, non-technical owners; light and dark
 themes.
 
-- `/` - public landing page (feature 9; today `/` redirects to `/dashboard`)
+- `/` - public landing page (feature 9)
 - `/login`, `/forgot-password`, `/reset-password`, `/auth/confirm` - auth
 - `/dashboard` - stats, conversations, salon and services forms
 - `/admin` - operator area (salons, support tickets)

@@ -50,7 +50,7 @@ export const buildSummary = (salon: SalonActivity, dashboardUrl: string): string
   const missedCalls = messages.filter((m) => m.direction === "out" && m.body.startsWith(MISSED_CALL_PREFIX)).length;
   const clientTexts = messages.filter((m) => m.direction === "in").length;
   const aiReplies = messages.filter((m) => m.direction === "out" && !m.body.startsWith(MISSED_CALL_PREFIX)).length;
-  const needsYou = messages.filter((m) => m.direction === "out" && m.needs_owner && !m.resolved_at);
+  const needsYou = messages.filter((m) => m.needs_owner && !m.resolved_at);
 
   const lines = [
     `[${salon.name}] Last 24h: ${count(missedCalls, "missed call", "missed calls")} texted back, ` +

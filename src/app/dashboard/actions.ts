@@ -119,3 +119,17 @@ export async function deleteService(_prev: ActionState, formData: FormData): Pro
     return error ? fail("Could not delete service.") : { ok: true, message: "Deleted." };
   });
 }
+
+export async function setAiPaused(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const paused = z.enum(["true", "false"]).safeParse(formData.get("paused"));
+  if (!paused.success) return fail("Unknown setting.");
+
+  return run(async () => {
+    const { supabase, salonId } = await requireOwnerSalon();
+    const { error } = await supabase
+      .from("salons")
+      .update({ ai_paused: paused.data === "true" })
+      .eq("id", salonId);
+    return error ? fail("Could not change the AI setting.") : { ok: true, message: "" };
+  });
+}

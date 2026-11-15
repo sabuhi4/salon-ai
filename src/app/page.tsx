@@ -1,8 +1,9 @@
-import { MessageCircle, PhoneMissed } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/brand";
+import { MissedCallTag as Tag } from "@/components/missed-call-tag";
 import { SiteFooter } from "@/components/site-footer";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -32,12 +33,7 @@ const STEPS = [
 ] as const;
 
 // Signature detail: the missed call that starts every conversation.
-const MissedCallTag = () => (
-  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-    <PhoneMissed className="size-3.5 text-destructive" strokeWidth={1.5} aria-hidden />
-    Missed call · 2:14 PM
-  </span>
-);
+const MissedCallTag = () => <Tag time="2:14 PM" />;
 
 const InstagramButton = () => (
   <a
@@ -93,7 +89,7 @@ const PhonePreview = () => (
 
 export default function LandingPage() {
   return (
-    <div className="landing flex flex-1 flex-col bg-background text-foreground">
+    <div className="warm flex flex-1 flex-col bg-background text-foreground">
       <header className="border-b">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
           <Brand href="/" />

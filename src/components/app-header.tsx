@@ -12,8 +12,8 @@ type Page = "dashboard" | "admin";
 // Dashboard sections, in page order. Full paths so they also work from /admin.
 const SECTION_LINKS = [
   { href: "/dashboard#overview", label: "Overview" },
-  { href: "/dashboard#missed-call", label: "Missed calls" },
   { href: "/dashboard#conversations", label: "Conversations" },
+  { href: "/dashboard#missed-call", label: "Missed-call text" },
   { href: "/dashboard#services", label: "Services" },
   { href: "/dashboard#salon-info", label: "Salon info" },
 ] as const;

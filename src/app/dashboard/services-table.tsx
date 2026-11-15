@@ -29,7 +29,13 @@ function RowActions({ service }: { service: Service }) {
     <form id={formId(service.id)} action={saveAction} className="flex flex-col gap-1">
       <input type="hidden" name="id" value={service.id} />
       <div className="flex gap-1">
-        <Button type="submit" variant="outline" disabled={saving}>
+        {/* Save shows once the row is edited or focused; on touch screens tapping an input focuses the row. */}
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={saving}
+          className="invisible group-focus-within:visible group-data-[dirty=true]:visible"
+        >
           {saving ? "…" : "Save"}
         </Button>
         <Button
@@ -39,7 +45,7 @@ function RowActions({ service }: { service: Service }) {
           size="icon"
           disabled={deleting}
           aria-label={`Delete ${service.name}`}
-          className="text-muted-foreground hover:text-destructive"
+          className="text-muted-foreground transition-opacity hover:text-destructive group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
         >
           <Trash2 />
         </Button>
@@ -155,7 +161,8 @@ export function ServicesTable({ services }: { services: readonly Service[] }) {
       </thead>
       <tbody>
         {table.getRowModel().rows.map((row) => (
-          <tr key={row.id}>
+          // Marks the row as edited so its Save button stays visible.
+          <tr key={row.id} className="group" onInput={(e) => (e.currentTarget.dataset.dirty = "true")}>
             {row.getAllCells().map((cell) => (
               <td key={cell.id} className={cellClass}>
                 <table.FlexRender cell={cell} />

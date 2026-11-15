@@ -1,4 +1,5 @@
 import { Bell, ChevronDown } from "lucide-react";
+import { MissedCallTag } from "@/components/missed-call-tag";
 import { Badge } from "@/components/ui/badge";
 import { SUMMARY_PHONE } from "@/lib/summary";
 import { ResolveButton } from "./forms";
@@ -10,6 +11,7 @@ export type MessageRow = {
   body: string;
   needs_owner: boolean;
   resolved_at: string | null;
+  missed_call: boolean;
   created_at: string;
 };
 
@@ -20,8 +22,17 @@ type Conversation = {
   openCount: number;
 };
 
-const formatTime = (iso: string): string =>
-  new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "short", timeStyle: "short" });
+const TZ = "America/New_York";
+
+// "Nov 1 · 4:39 PM"
+const formatTime = (iso: string): string => {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" });
+  return `${day} · ${formatClock(iso)}`;
+};
+
+const formatClock = (iso: string): string =>
+  new Date(iso).toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
 
 const isOpen = (m: MessageRow): boolean => m.needs_owner && !m.resolved_at;
 
@@ -82,12 +93,13 @@ export function Conversations({ rows }: { rows: readonly MessageRow[] }) {
     <ul className="flex flex-col gap-2">
       {conversations.map((c) => (
         <li key={c.clientPhone}>
-          <details open={c.openCount > 0} className="group rounded-lg border bg-background">
+          <details open={c.openCount > 0} className="group rounded-xl border bg-card">
             <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
               <span className="font-medium">{c.clientPhone === SUMMARY_PHONE ? "Daily summaries" : c.clientPhone}</span>
               {c.openCount > 0 && <Badge className="bg-amber-100 text-amber-800">{c.openCount} need you</Badge>}
-              <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-                {c.messages.length} {c.messages.length === 1 ? "message" : "messages"} · {formatTime(c.lastAt)}
+              {c.messages[0]?.missed_call && <MissedCallTag time={formatClock(c.messages[0].created_at)} />}
+              <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                {formatTime(c.lastAt)}
                 <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
               </span>
             </summary>

@@ -47,16 +47,31 @@ Next:
   client texts are saved but get no AI reply, and the owner gets an SMS alert
   for each one so no message is missed.
 
+Next (decided 2026-11-15, Sabuhi: "do #1 and #2"; ideas from Kompot and the
+Anthropic small-business plugin):
+
+- Review request text: the owner adds a review link (e.g. Google) in Salon info
+  and taps "Ask for a review" in a client's conversation. The client gets one
+  fixed text with the link and the STOP line. Owner-triggered only (the app has
+  no visit data). At most one ask per client per 90 days; never to a client
+  whose last keyword was STOP.
+- Win-back text: the dashboard lists clients whose last message is 6+ weeks old
+  (within the last 12 months). The owner taps "Send come-back text" per client;
+  the text invites them back with the booking link and the STOP line. Owner-
+  triggered, one client at a time, at most once per 90 days, never to opted-out
+  clients. Replies go to the normal AI flow.
+
 ## 4. Data - What are we storing?
 
 Supabase Postgres, migrations in `supabase/migrations/`:
 
 - `salons` - one per owner (`owner_id` unique): name, address, booking URL,
   Twilio number, owner phone, hours, notes, `ai_paused` (owner on/off switch for
-  AI replies)
+  AI replies), `review_url` (feature 13)
 - `services` - per salon: name, price (text), minutes
 - `messages` - per salon: direction (`in`, `out`, `owner`), client phone, body,
-  `needs_owner`, `owner_note`, `resolved_at`
+  `needs_owner`, `owner_note`, `resolved_at`, `kind` (`chat`, `review_ask`,
+  `win_back`; features 13-14)
 - `support_tickets` - public support form: name, contact, topic, message, status
 
 Row Level Security limits owners to their own salon. Webhooks, cron, and support

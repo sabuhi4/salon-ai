@@ -1,7 +1,7 @@
 import twilio from "twilio";
 import { getEnv } from "@/lib/env";
 
-type SendResult = { ok: true; sid: string } | { ok: false; error: string };
+type SendResult = { ok: true; sid: string } | { ok: false; error: string; code?: number };
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
@@ -38,6 +38,8 @@ export const sendSms = async (to: string, body: string): Promise<SendResult> => 
     });
     return { ok: true, sid: message.sid };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+    // Twilio's RestException carries a numeric code (e.g. 21610 = recipient replied STOP).
+    const code = typeof error === "object" && error !== null && "code" in error && typeof error.code === "number" ? error.code : undefined;
+    return { ok: false, error: error instanceof Error ? error.message : String(error), code };
   }
 };

@@ -1,8 +1,9 @@
 import { Bell, ChevronDown } from "lucide-react";
 import { MissedCallTag } from "@/components/missed-call-tag";
 import { Badge } from "@/components/ui/badge";
+import { type MessageKind, outreachStatus } from "@/lib/outreach";
 import { SUMMARY_PHONE } from "@/lib/summary";
-import { ResolveButton } from "./forms";
+import { ResolveButton, ReviewAskButton } from "./forms";
 
 export type MessageRow = {
   id: string;
@@ -12,6 +13,7 @@ export type MessageRow = {
   needs_owner: boolean;
   resolved_at: string | null;
   missed_call: boolean;
+  kind: MessageKind;
   created_at: string;
 };
 
@@ -77,7 +79,7 @@ const Bubble = ({ message }: { message: MessageRow }) => {
       </p>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>
-          {fromClient ? "Client" : "AI reply"} · {formatTime(message.created_at)}
+          {fromClient ? "Client" : message.kind === "review_ask" ? "Review ask" : message.kind === "win_back" ? "Come-back text" : "AI reply"} · {formatTime(message.created_at)}
         </span>
         {message.needs_owner && <ResolveButton id={message.id} resolved={Boolean(message.resolved_at)} />}
       </div>
@@ -85,8 +87,9 @@ const Bubble = ({ message }: { message: MessageRow }) => {
   );
 };
 
-export function Conversations({ rows }: { rows: readonly MessageRow[] }) {
+export function Conversations({ rows, reviewUrl }: { rows: readonly MessageRow[]; reviewUrl: string }) {
   const conversations = groupByClient(rows);
+  const now = new Date();
   if (conversations.length === 0) return <p className="text-sm text-muted-foreground">No messages yet. When a client calls or texts, the chat shows up here.</p>;
 
   return (
@@ -107,6 +110,12 @@ export function Conversations({ rows }: { rows: readonly MessageRow[] }) {
               {c.messages.map((m) => (
                 <Bubble key={m.id} message={m} />
               ))}
+              {c.clientPhone !== SUMMARY_PHONE && (
+                <ReviewAskButton
+                  clientPhone={c.clientPhone}
+                  status={outreachStatus(c.messages, "review_ask", now, reviewUrl)}
+                />
+              )}
             </div>
           </details>
         </li>

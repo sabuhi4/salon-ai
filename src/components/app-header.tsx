@@ -9,10 +9,12 @@ import { getAdminUser } from "@/lib/admin";
 
 type Page = "dashboard" | "admin";
 
-// Dashboard sections, in page order. Full paths so they also work from /admin.
+// Dashboard sections, in page order. They sit in their own row (scrolls sideways on phones):
+// six links do not fit next to the brand in the 768px bar. Full paths so they also work from /admin.
 const SECTION_LINKS = [
   { href: "/dashboard#overview", label: "Overview" },
   { href: "/dashboard#conversations", label: "Conversations" },
+  { href: "/dashboard#win-back", label: "Win back" },
   { href: "/dashboard#missed-call", label: "Missed-call text" },
   { href: "/dashboard#services", label: "Services" },
   { href: "/dashboard#salon-info", label: "Salon info" },
@@ -41,13 +43,13 @@ async function AdminLink({ page }: Readonly<{ page: Page }>) {
 export function AppHeader({ page }: Readonly<{ page: Page }>) {
   return (
     <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-2 px-4 sm:flex-nowrap">
+      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-2 px-4">
         <div className="flex h-14 shrink-0 items-center whitespace-nowrap">
           <Brand href={page === "admin" ? "/admin" : "/dashboard"} />
         </div>
         <nav
           aria-label="Main"
-          className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto overflow-y-hidden px-4 pb-2 sm:order-none sm:overflow-visible sm:mx-0 sm:w-auto sm:flex-1 sm:justify-center sm:p-0"
+          className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto overflow-y-hidden px-4 pb-2"
         >
           {SECTION_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={linkClass}>

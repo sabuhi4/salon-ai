@@ -106,7 +106,8 @@ Section order: header → hero → why (pain) → demo video → how it works �
 | 2026-11-15 | `/` localhost | 17/17 (after robots/sitemap + trade-specific sentences) | 1/11 | N1 proof, N2 self-serve form, N4 cost number, N5 motion, N6 comparison |
 | 2026-11-15 | `/groomers` localhost | 17/17 | 0/11 | same + N3 (video shows a salon) |
 | 2026-11-15 | `/privacy`, `/terms`, `/support` localhost | 3/3 | 0/1 | L4 table of contents |
-| — | login, dashboard | not scored yet | | next UI change there |
+| 2026-11-15 | `/dashboard` localhost (features 13–14) | 4/4 (D1–D4) | 2/2 (D5 short dates, D6 focus) | Win-back list with clients not seen (no client older than 6 weeks in demo data; logic checked by script); nav now always a second row (6 links do not fit the 768 px bar) |
+| — | login | not scored yet | | next UI change there |
 
 ## Candidates
 | # | Change | Line | Status |

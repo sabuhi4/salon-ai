@@ -1,6 +1,6 @@
 # Salon AI - Project Overview
 
-<!-- blueprint:source-hash f96f5d11c9c1fd1ce731789a103c280a6707eee5b98b704513ff8df0172ca1f2 -->
+<!-- blueprint:source-hash 7eadc7beac62b0abfcd78636b9ce4397337d1b7ec30a332229aeeab5ded486c7 -->
 
 > Missed-call text-back and AI SMS replies for small salons.
 
@@ -56,6 +56,14 @@ off to the owner when the AI cannot help.
 12. [x] **Calls saved stats** - dashboard card for the current month (Boston
    time): missed calls texted back and clients who replied, each with
    the change vs last month. Read-only, from `messages`; no new data.
+13. [x] **Review request text** - owner sets a review link in Salon info and taps
+   "Ask for a review" in a client's conversation; one fixed text with the link
+   and the STOP line. Owner-triggered only; max one ask per client per 90 days;
+   not to clients whose last keyword was STOP.
+14. [x] **Win-back text** - dashboard list of clients whose last message is 6+
+   weeks old (within 12 months); owner taps "Send come-back text" per client
+   (booking link + STOP line). Max once per client per 90 days; skips opted-out
+   clients; replies go to the normal AI flow.
 
 ## Data model
 
@@ -76,6 +84,8 @@ applied ones.
   replies (new migration)
 - `missed_call_text` (text, default `''`, max 300) - feature 11; owner's own
   missed-call text, empty = default (migration 0005)
+- `review_url` (text, default `''`, max 300, https URL or empty) - feature 13
+  (migration 0006); owners may update it
 - `created_at` (timestamptz)
 - RLS: owner selects/updates own row; owners may update only `name, address,
   booking_url, owner_phone, hours, notes` (feature 10 adds `ai_paused`, feature 11 adds `missed_call_text`)
@@ -96,6 +106,8 @@ applied ones.
 - `resolved_at` (timestamptz, nullable) - set by mark-as-done
 - `missed_call` (bool, default `false`) - feature 11; set by the voice webhook,
   the nightly summary counts missed calls by it (old rows backfilled)
+- `kind` (`chat` | `review_ask` | `win_back`, default `chat`) - features 13-14
+  (migration 0006); set only by the server
 - `created_at`; index `(salon_id, created_at desc)`
 - RLS: owner reads own; may update only `resolved_at`. Inserts are server-only.
 

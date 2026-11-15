@@ -1,3 +1,4 @@
+import type { MessageKind } from "@/lib/outreach";
 import { type Salon, SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -11,6 +12,7 @@ export type NewMessage = Readonly<{
   needsOwner?: boolean;
   ownerNote?: string;
   missedCall?: boolean;
+  kind?: MessageKind;
 }>;
 
 // Finds the salon that owns the Twilio number a call or text came in on.
@@ -46,6 +48,8 @@ export const logMessage = async (message: NewMessage): Promise<void> => {
       needs_owner: message.needsOwner ?? false,
       owner_note: message.ownerNote ?? null,
       missed_call: message.missedCall ?? false,
+      // Only outreach rows set it; chat rows use the column default.
+      ...(message.kind ? { kind: message.kind } : {}),
     });
     if (error) throw error;
   } catch (error) {

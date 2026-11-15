@@ -30,3 +30,5 @@ Shipped features are checked (from git history and the code). New items are unch
 - [x] 10. **Pause AI switch** - owner turns AI text replies off and on from the dashboard
 - [x] 11. **Edit the missed-call text** - owner writes their own missed-call text on the dashboard; the app always adds the STOP line
 - [x] 12. **Calls saved stats** - dashboard card for this month: missed calls texted back and clients who replied (vs last month)
+- [x] 13. **Review request text** - owner taps "Ask for a review" in a conversation; the client gets one text with the salon's review link
+- [x] 14. **Win-back text** - dashboard list of clients not heard from in 6+ weeks; owner sends each one a come-back text

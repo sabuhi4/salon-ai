@@ -1,14 +1,15 @@
 "use client";
 
-import { Check, Undo2 } from "lucide-react";
+import { Check, Send, Star, Undo2 } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Field } from "@/components/field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { type OutreachStatus, shortDate } from "@/lib/outreach";
 import { buildMissedCallText, MISSED_CALL_MAX, type Salon, STOP_LINE } from "@/lib/salon";
-import { type ActionState, setAiPaused, setMessageResolved, setMissedCallText, updateSalon } from "./actions";
+import { type ActionState, askForReview, sendWinBack, setAiPaused, setMessageResolved, setMissedCallText, updateSalon } from "./actions";
 
 const idle: ActionState = { ok: true, message: "" };
 
@@ -35,6 +36,14 @@ export function SalonForm({ salon }: { salon: Salon }) {
       </Field>
       <Field id="booking-url" label="Booking link" className="sm:col-span-2">
         <Input id="booking-url" name="bookingUrl" type="url" defaultValue={salon.bookingUrl} placeholder="https://…" />
+      </Field>
+      <Field
+        id="review-url"
+        label="Review link"
+        hint="Your Google (or other) review page. Used by “Ask for a review”."
+        className="sm:col-span-2"
+      >
+        <Input id="review-url" name="reviewUrl" type="url" defaultValue={salon.reviewUrl} placeholder="https://g.page/r/…" />
       </Field>
       <Field id="hours" label="Opening hours" hint="One line per day or range.">
         <Textarea id="hours" name="hours" rows={5} defaultValue={salon.hours.join("\n")} />
@@ -152,6 +161,51 @@ export function MissedCallForm({ salon }: { salon: Salon }) {
         </Button>
         <Status state={state} />
       </div>
+    </form>
+  );
+}
+
+// Shown under each client conversation; the server action checks every rule again.
+export function ReviewAskButton({ clientPhone, status }: { clientPhone: string; status: OutreachStatus }) {
+  const [state, formAction, pending] = useActionState(askForReview, idle);
+
+  const note =
+    status.state === "no-link" ? (
+      <>
+        Add a <a href="#salon-info" className="underline underline-offset-2">review link</a> to ask for reviews.
+      </>
+    ) : status.state === "opted-out" ? (
+      "Opted out of texts."
+    ) : status.state === "sent-recently" ? (
+      `Review asked ${shortDate(status.sentAt)}.`
+    ) : null;
+
+  return (
+    <form action={formAction} className="flex flex-wrap items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
+      <input type="hidden" name="clientPhone" value={clientPhone} />
+      {note ?? (
+        <Button type="submit" variant="outline" size="sm" disabled={pending || (state.ok && Boolean(state.message))}>
+          <Star /> {pending ? "Sending…" : "Ask for a review"}
+        </Button>
+      )}
+      <Status state={state} />
+    </form>
+  );
+}
+
+export function WinBackButton({ clientPhone }: { clientPhone: string }) {
+  const [state, formAction, pending] = useActionState(sendWinBack, idle);
+  const sent = state.ok && Boolean(state.message);
+
+  return (
+    <form action={formAction} className="ml-auto flex flex-wrap items-center gap-2">
+      <input type="hidden" name="clientPhone" value={clientPhone} />
+      <Status state={state} />
+      {!sent && (
+        <Button type="submit" variant="outline" size="sm" disabled={pending}>
+          <Send /> {pending ? "Sending…" : "Send come-back text"}
+        </Button>
+      )}
     </form>
   );
 }

@@ -111,16 +111,16 @@ Section order: header → hero → why (pain) → demo video → how it works �
 ## Candidates
 | # | Change | Line | Status |
 |---|---|---|---|
-| C1 | Eyebrow "Missed-call text-back for salons / dog groomers" | M1 | built localhost |
-| C2 | Trust row under the button | M4 | built localhost |
-| C3 | "See how it works" button, stronger border | M3 | built localhost |
-| C4 | FAQ, 4 questions | M9 | built localhost |
-| C5 | Industry links ("Built for") | M11 | built localhost (in footer, `src/components/landing-footer.tsx`) |
-| C6 | Email next to Instagram | M2 | built localhost |
-| C8 | Why section, 3 pains per industry | M6 | built localhost |
-| C9 | Closing band + dark footer (also on Privacy / Terms / Support) | M10, M11, L1 | built localhost |
-| C11 | robots.txt, sitemap.xml, metadataBase (`src/lib/site.ts`) | M17 | built localhost |
-| C12 | Trade-specific sentences (groomer why + cost answer, salon callback line); `scripts/shared-sentences.py` | M14 | built localhost |
+| C1 | Eyebrow "Missed-call text-back for salons / dog groomers" | M1 | live 385d356 |
+| C2 | Trust row under the button | M4 | live 385d356 |
+| C3 | "See how it works" button, stronger border | M3 | live 385d356 |
+| C4 | FAQ, 4 questions | M9 | live 385d356 |
+| C5 | Industry links ("Built for") | M11 | live 385d356 (in footer, `src/components/landing-footer.tsx`) |
+| C6 | Email next to Instagram | M2 | live 385d356 |
+| C8 | Why section, 3 pains per industry | M6 | live 385d356 |
+| C9 | Closing band + dark footer (also on Privacy / Terms / Support) | M10, M11, L1 | live 385d356 |
+| C11 | robots.txt, sitemap.xml, metadataBase (`src/lib/site.ts`) | M17 | live 385d356 |
+| C12 | Trade-specific sentences (groomer why + cost answer, salon callback line); `scripts/shared-sentences.py` | M14 | live 385d356 |
 | C7 | Proof story after the first live shop | N1 | later |
 | C10 | "Start free month" form | N2 | later (feature) |
 

@@ -56,6 +56,15 @@ and installed dependencies before adding machinery.
 Reuse relevant context already loaded in the session. Claude Code imports only
 this file; its Blueprint skills load the other files on demand.
 
+## UI pages gate
+
+Before showing any new or changed page to the user, run the gate in
+`docs/ux-standards.md`: score the page type's Must and Nice lines, screenshot
+phone and desktop (first screen and page end), compare with the chosen look,
+run lint and the TypeScript check. Report only the score, the fails left and
+1-2 screenshots. Do not publish a page with a Must line at 0 unless the user
+says so for that page.
+
 ## Project configuration
 
 `blueprint/config.json` is the user-owned, machine-readable workflow policy for

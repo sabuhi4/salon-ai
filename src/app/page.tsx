@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 };
 
 const COPY: LandingCopy = {
+  eyebrow: "Missed-call text-back for salons",
   headline: "Never lose a client to a missed call",
   lead: "Salon AI texts callers back when you can't pick up, and answers their questions about your prices and hours.",
   chat: {
@@ -17,6 +18,20 @@ const COPY: LandingCopy = {
     question: "How much is a men's haircut?",
     answer: "A men's haircut is $35 and takes about 30 minutes. We're open today until 7 PM.",
   },
+  why: [
+    {
+      title: "You can't stop mid-cut",
+      text: "A client is in the chair, so the phone rings out. The caller is still waiting for an answer.",
+    },
+    {
+      title: "Callers don't wait",
+      text: "Many people who reach voicemail don't leave a message. They just call the next salon.",
+    },
+    {
+      title: "Calling back takes time",
+      text: "After the last client you still have to clean the station, close the till and call back every missed number.",
+    },
+  ],
   steps: [
     {
       title: "A client calls while you're busy",
@@ -33,6 +48,28 @@ const COPY: LandingCopy = {
     },
   ],
   priceNote: "For small salons. Setup is included, no contract, stop any time.",
+  faq: [
+    {
+      q: "Does it book appointments for me?",
+      a: "No. It sends clients your own booking link and answers their questions. You keep the booking app you use now.",
+    },
+    {
+      q: "How much does it cost?",
+      a: "The first month is free. After that it's $49 a month. There is no contract, so you can stop any time.",
+    },
+    {
+      q: "How long does setup take?",
+      a: "About 2 to 3 weeks, because the phone carriers must approve the texting number. We do the setup for you. You only send us your prices, hours and booking link.",
+    },
+    {
+      q: "Does it work for a one-chair salon?",
+      a: "Yes. It's made for small salons where nobody is free to pick up the phone.",
+    },
+    {
+      q: "What if the AI can't answer?",
+      a: "It sends the question to you, for example a cancellation or a color correction. You can also pause the AI any time.",
+    },
+  ],
 };
 
 export default function LandingPage() {

@@ -1,6 +1,6 @@
 # Salon AI - Project Overview
 
-<!-- blueprint:source-hash 92f31e2b50e360ac56c0572a965944d17de01bc4a64166c733b37d8e9904fe87 -->
+<!-- blueprint:source-hash f96f5d11c9c1fd1ce731789a103c280a6707eee5b98b704513ff8df0172ca1f2 -->
 
 > Missed-call text-back and AI SMS replies for small salons.
 
@@ -47,12 +47,15 @@ off to the owner when the AI cannot help.
 9. [x] **Public landing page** - `/` for salon owners from Instagram: what Salon AI
    does, demo video, price, and a "Message us on Instagram" button
    (@northfieldlabs.ai). No personal data, no town name; Log in link for owners.
-10. [ ] **Pause AI switch** - owner turns AI text replies off and on from the
+10. [x] **Pause AI switch** - owner turns AI text replies off and on from the
    dashboard. While paused: the missed-call text still goes out; client texts are
    saved but get no AI reply; the owner gets an SMS alert for each client text.
-11. [ ] **Edit the missed-call text** - owner writes their own missed-call text
+11. [x] **Edit the missed-call text** - owner writes their own missed-call text
    (max 300 chars) on the dashboard with a live preview; the app always adds
    "Reply STOP to opt out."; empty means the default text.
+12. [x] **Calls saved stats** - dashboard card for the current month (Boston
+   time): missed calls texted back and clients who replied, each with
+   the change vs last month. Read-only, from `messages`; no new data.
 
 ## Data model
 

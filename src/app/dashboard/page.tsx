@@ -3,8 +3,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CallsSavedRowSchema, countCallsSaved, monthBounds } from "@/lib/calls-saved";
 import { SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
+import { type CallsSavedProps, CallsSavedCard } from "./calls-saved";
 import { Conversations, type MessageRow } from "./conversations";
 import { AiSwitch, MissedCallForm, SalonForm } from "./forms";
 import { ServicesTable } from "./services-table";
@@ -60,6 +62,25 @@ async function Dashboard() {
   const rows = messages ?? [];
   const stats = getStats(rows);
 
+  // Separate from the 300-row conversation list so a busy month is counted in full.
+  const month = monthBounds(new Date());
+  const { data: monthRows, error: monthError } = await supabase
+    .from("messages")
+    .select("direction, client_phone, missed_call, created_at")
+    .eq("salon_id", salon.id)
+    .gte("created_at", month.lastStart)
+    .lt("created_at", month.nextStart);
+  const parsedMonth = CallsSavedRowSchema.array().safeParse(monthRows);
+  const callsSaved: CallsSavedProps =
+    monthError || !parsedMonth.success
+      ? { status: "error", label: month.label }
+      : {
+          status: "ok",
+          label: month.label,
+          current: countCallsSaved(parsedMonth.data, month.thisStart, month.nextStart),
+          previous: countCallsSaved(parsedMonth.data, month.lastStart, month.thisStart),
+        };
+
   return (
     <>
       <section id="overview" className="flex scroll-mt-28 flex-col gap-6 sm:scroll-mt-20">
@@ -79,6 +100,8 @@ async function Dashboard() {
             <Stat key={s.label} {...s} />
           ))}
         </div>
+
+        <CallsSavedCard {...callsSaved} />
       </section>
 
       <Card id="missed-call" className="scroll-mt-28 sm:scroll-mt-20">

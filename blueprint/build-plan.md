@@ -29,3 +29,4 @@ Shipped features are checked (from git history and the code). New items are unch
 - [x] 9. **Public landing page** - `/` for salon owners: what Salon AI does, demo video, price, Instagram contact
 - [x] 10. **Pause AI switch** - owner turns AI text replies off and on from the dashboard
 - [x] 11. **Edit the missed-call text** - owner writes their own missed-call text on the dashboard; the app always adds the STOP line
+- [x] 12. **Calls saved stats** - dashboard card for this month: missed calls texted back and clients who replied (vs last month)

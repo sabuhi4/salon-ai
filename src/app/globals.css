@@ -128,3 +128,13 @@
     @apply font-sans;
   }
 }
+/* Landing page only: warm neutral ramp (salon front desk), plum stays the accent. */
+.landing {
+  --background: #f7f4ee;
+  --card: #fdfbf7;
+  --muted: #efe9df;
+  --foreground: #1f1b16;
+  --card-foreground: #1f1b16;
+  --muted-foreground: #5e554a;
+  --border: rgb(31 27 22 / 8%);
+}

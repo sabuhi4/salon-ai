@@ -70,6 +70,10 @@ const COPY: LandingCopy = {
       q: "What if the AI can't answer?",
       a: "It sends the question to you, for example a dog with special needs. You can also pause the AI any time.",
     },
+    {
+      q: "Can it help me get reviews and bring old clients back?",
+      a: "Yes, both are included. From your dashboard you can text a pet parent your review link, or send a come-back text to a pet parent you haven't seen in 6 weeks. You choose who gets it, one tap per pet parent, and nobody gets the same text twice in 90 days.",
+    },
   ],
 };
 

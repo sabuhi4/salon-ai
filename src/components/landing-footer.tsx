@@ -16,6 +16,11 @@ const COMPANY_LINKS = [
 
 const EMAIL = "northfieldlabs.ai@gmail.com";
 
+const SOCIAL_LINKS = [
+  { href: "https://www.instagram.com/northfieldlabs.ai/", label: "Instagram" },
+  { href: "https://www.facebook.com/northfieldlabs", label: "Facebook" },
+] as const;
+
 const FOOTER_LINK = "text-background/70 transition-colors hover:text-background";
 
 export const LandingFooter = () => (
@@ -27,6 +32,13 @@ export const LandingFooter = () => (
         <a href={`mailto:${EMAIL}`} className={`text-sm ${FOOTER_LINK}`}>
           {EMAIL}
         </a>
+        <div className="flex gap-4 text-sm">
+          {SOCIAL_LINKS.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={`py-1 ${FOOTER_LINK}`}>
+              {l.label}
+            </a>
+          ))}
+        </div>
       </div>
       <nav aria-label="Built for" className="flex flex-col gap-2 text-sm">
         <span className="font-medium">Built for</span>

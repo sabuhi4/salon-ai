@@ -86,7 +86,7 @@ Section order: header → hero → why (pain) → demo video → how it works �
 | D1 | One stats row first (calls saved, replies), then the work list |
 | D2 | Empty states say what to do next |
 | D3 | Every action shows a result (saved / error) |
-| D4 | Same warm palette and type as the landing |
+| D4 | App look "Standard app" (2026-11-22, Sabuhi picked it): white work area, zinc side menu (bottom tab bar on phones), one violet accent, Geist; craft bar GlossGenius. The landing keeps "Warm front desk". |
 | | **Nice:** D5 short dates ("Today 2:14 PM"), D6 keyboard focus visible |
 
 ## Us vs them (2026-11-15, Chrome, phone width; old 10-line checklist)
@@ -108,6 +108,7 @@ Section order: header → hero → why (pain) → demo video → how it works �
 | 2026-11-15 | `/privacy`, `/terms`, `/support` localhost | 3/3 | 0/1 | L4 table of contents |
 | 2026-11-15 | `/dashboard` localhost (features 13–14) | 4/4 (D1–D4) | 2/2 (D5 short dates, D6 focus) | Win-back list with clients not seen (no client older than 6 weeks in demo data; logic checked by script); nav now always a second row (6 links do not fit the 768 px bar) |
 | 2026-11-22 | `/dashboard` localhost, new "Try your assistant" card | 4/4 by script (D2 empty state with sample questions, D3 reply / alert / error shown, D4 same bubbles and card) | D6 not checked | Screenshots not taken: Chrome extension down and the tab was not on screen; take phone + desktop shots before going live |
+| 2026-11-22 | `/dashboard`, `/dashboard/try`, `/dashboard/settings` localhost, new "Standard app" look (branch design/standard-app) | 4/4 (D1 stats then list, D2 empty states, D3 results shown, D4 new app look) | D5 1/1, D6 not checked | Phone + desktop screenshots in `.impeccable/review/`; no side scroll at 390 px; 0 console errors; long prices ("from $120") are cut in the phone services table |
 | — | login | not scored yet | | next UI change there |
 
 ## Candidates

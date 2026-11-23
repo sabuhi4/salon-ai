@@ -28,13 +28,13 @@ function RowActions({ service }: { service: Service }) {
   return (
     <form id={formId(service.id)} action={saveAction} className="flex flex-col gap-1">
       <input type="hidden" name="id" value={service.id} />
-      <div className="flex gap-1">
+      <div className="flex flex-col-reverse gap-1 sm:flex-row">
         {/* Save shows once the row is edited or focused; on touch screens tapping an input focuses the row. */}
         <Button
           type="submit"
           variant="outline"
           disabled={saving}
-          className="invisible group-focus-within:visible group-data-[dirty=true]:visible"
+          className="hidden group-focus-within:inline-flex group-data-[dirty=true]:inline-flex sm:invisible sm:inline-flex sm:group-focus-within:visible sm:group-data-[dirty=true]:visible"
         >
           {saving ? "…" : "Save"}
         </Button>
@@ -94,7 +94,7 @@ const columns = helper.columns([
 ]);
 
 // Fixed widths keep the header, service rows and the add row in the same columns.
-const colWidths = ["", "w-22 sm:w-28", "w-18 sm:w-20", "w-26"];
+const colWidths = ["", "w-20 sm:w-28", "w-16 sm:w-20", "w-16 sm:w-26"];
 const cellClass = "py-1 pr-2 align-top last:pr-0";
 
 function AddServiceRow() {
@@ -122,8 +122,8 @@ function AddServiceRow() {
       </td>
       <td className={`${cellClass} pt-4`}>
         <form id={NEW_FORM_ID} action={formAction} className="flex flex-col gap-1">
-          <Button type="submit" disabled={pending}>
-            <Plus /> {pending ? "…" : "Add"}
+          <Button type="submit" disabled={pending} className="w-full px-2 sm:px-3.5">
+            <Plus className="hidden sm:block" /> {pending ? "…" : "Add"}
           </Button>
           <Status state={state} />
         </form>

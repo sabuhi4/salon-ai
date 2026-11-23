@@ -145,15 +145,17 @@ themes.
 
 - `/` - public landing page (feature 9)
 - `/login`, `/forgot-password`, `/reset-password`, `/auth/confirm` - auth
-- `/dashboard` - stats, conversations, salon and services forms
+- `/dashboard` - Inbox: stats, conversations, win back
+- `/dashboard/try`, `/dashboard/settings` - try the AI; salon info, services, missed-call text
 - `/admin` - operator area (salons, support tickets)
 - `/privacy`, `/terms`, `/support` - public pages (carrier approval)
 - `/api/twilio/voice`, `/api/twilio/sms` - Twilio webhooks
 - `/api/cron/summary` - nightly summary
 
-Navigation: one shared sticky top bar on `/dashboard` and `/admin` with links to
-dashboard sections (Overview, Conversations, Services, Salon info), an Admin link
-for operators only, and Sign out. On phones the links scroll sideways in a second row.
+Navigation (2026-11-22): one shared app frame on `/dashboard` and `/admin`: side menu on
+desktop (Inbox, Try it, Settings, Admin for operators only, Sign out), top bar + bottom tab bar on
+phones. Pages: `/dashboard` Inbox (AI switch, stats, conversations, win back), `/dashboard/try`
+(try your assistant), `/dashboard/settings` (salon info, services, missed-call text).
 
 Public pages never show personal data: operator "Northfield Labs" (USA),
 contact northfieldlabs.ai@gmail.com.

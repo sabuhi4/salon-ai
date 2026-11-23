@@ -79,7 +79,7 @@ export function ResolveButton({ id, resolved }: { id: string; resolved: boolean 
         </>
       ) : (
         <>
-          <Badge className="bg-amber-100 text-amber-800">Needs you</Badge>
+          <Badge className="bg-violet-100 text-violet-800">Needs you</Badge>
           <Button type="submit" variant="outline" size="xs" disabled={pending}>
             <Check /> {pending ? "…" : "Mark as done"}
           </Button>
@@ -94,26 +94,31 @@ export function AiSwitch({ paused, hasOwnerPhone }: { paused: boolean; hasOwnerP
   const [state, formAction, pending] = useActionState(setAiPaused, idle);
 
   return (
-    <form action={formAction} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+    <form action={formAction} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] md:px-5">
       <input type="hidden" name="paused" value={String(!paused)} />
-      <div className="flex flex-wrap items-center gap-3">
-        {paused ? (
-          <Badge className="bg-amber-100 text-amber-800">AI is paused</Badge>
-        ) : (
-          <Badge className="bg-emerald-100 text-emerald-800">AI is on</Badge>
-        )}
-        <Button type="submit" variant={paused ? "default" : "outline"} size="sm" disabled={pending}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className={`mt-2 size-2.5 shrink-0 rounded-full ${paused ? "bg-amber-500" : "bg-emerald-500"}`} aria-hidden />
+          <div className="flex min-w-0 flex-col">
+            <p className="font-medium">{paused ? "AI replies are paused" : "AI replies are on"}</p>
+            <p className="text-sm text-muted-foreground">
+              {paused ? "Missed calls still get a text. We text you each new message." : "The AI answers missed calls and texts for you."}
+            </p>
+          </div>
+        </div>
+        <Button type="submit" variant={paused ? "default" : "outline"} disabled={pending}>
           {pending ? "Saving…" : paused ? "Turn AI back on" : "Pause AI"}
         </Button>
-        <Status state={state} />
       </div>
-      {paused && (
-        <p className="text-sm text-muted-foreground">
-          Clients get the missed-call text, but the AI does not answer texts. We text you each new message.
-        </p>
-      )}
+      <Status state={state} />
       {paused && !hasOwnerPhone && (
-        <p className="text-sm text-amber-700 dark:text-amber-400">Add your mobile in Salon info so we can text you.</p>
+        <p className="text-sm text-amber-700">
+          Add your mobile in{" "}
+          <a href="/dashboard/settings#salon-info" className="underline underline-offset-2">
+            Settings
+          </a>{" "}
+          so we can text you.
+        </p>
       )}
     </form>
   );
@@ -172,7 +177,7 @@ export function ReviewAskButton({ clientPhone, status }: { clientPhone: string; 
   const note =
     status.state === "no-link" ? (
       <>
-        Add a <a href="#salon-info" className="underline underline-offset-2">review link</a> to ask for reviews.
+        Add a <a href="/dashboard/settings#salon-info" className="underline underline-offset-2">review link</a> to ask for reviews.
       </>
     ) : status.state === "opted-out" ? (
       "Opted out of texts."

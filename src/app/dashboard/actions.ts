@@ -55,7 +55,7 @@ const requireOwnerSalon = async () => {
 const run = async (task: () => Promise<ActionState>): Promise<ActionState> => {
   try {
     const result = await task();
-    if (result.ok) revalidatePath("/dashboard");
+    if (result.ok) revalidatePath("/dashboard", "layout");
     return result;
   } catch (error) {
     console.error("[dashboard] Action failed:", error);

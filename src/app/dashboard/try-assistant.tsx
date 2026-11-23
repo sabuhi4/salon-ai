@@ -60,36 +60,37 @@ export function TryAssistant() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">Test only. Nothing is saved, and no one gets a text.</p>
-
-      {messages.length === 0 ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">Type a question a client might ask, or try one:</p>
-          <div className="flex flex-wrap gap-2">
-            {EXAMPLES.map((example) => (
-              <Button key={example} type="button" variant="outline" size="sm" onClick={() => send(example)}>
-                {example}
-              </Button>
-            ))}
+    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+      <div className="flex min-h-80 flex-col gap-3 px-4 py-5 md:px-6" aria-live="polite">
+        {messages.length === 0 ? (
+          <div className="m-auto flex max-w-md flex-col items-center gap-3 text-center">
+            <p className="font-medium">Ask what a client might ask</p>
+            <p className="text-sm text-muted-foreground">Nothing is saved, and no one gets a text. Try one:</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {EXAMPLES.map((example) => (
+                <Button key={example} type="button" variant="outline" size="sm" onClick={() => send(example)}>
+                  {example}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4" aria-live="polite">
-          {messages.map((message) => (
-            <Bubble key={message.id} message={message} />
-          ))}
-          {busy && <p className="self-end text-xs text-muted-foreground">AI is writing…</p>}
-        </div>
-      )}
+        ) : (
+          <>
+            {messages.map((message) => (
+              <Bubble key={message.id} message={message} />
+            ))}
+            {busy && <p className="self-end text-xs text-muted-foreground">AI is writing…</p>}
+          </>
+        )}
+      </div>
 
       {error && (
-        <p className="text-sm text-destructive" role="status">
+        <p className="px-4 pb-3 text-sm text-destructive md:px-6" role="status">
           {error.message || "Could not get a reply. Try again."}
         </p>
       )}
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-2">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3 border-t bg-background px-4 py-4 md:px-6">
         <label htmlFor="try-message" className="sr-only">
           Message as a client
         </label>
@@ -116,6 +117,7 @@ export function TryAssistant() {
               <RotateCcw /> Start over
             </Button>
           )}
+          <span className="ml-auto text-xs text-muted-foreground">Enter sends · Shift+Enter new line</span>
         </div>
       </form>
     </div>

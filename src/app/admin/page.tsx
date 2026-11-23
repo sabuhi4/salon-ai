@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
-import { AppHeader } from "@/components/app-header";
+import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAdminUser } from "@/lib/admin";
@@ -180,13 +180,10 @@ async function Admin() {
 
 export default function AdminPage() {
   return (
-    <div className="flex flex-1 flex-col bg-muted/40">
-      <AppHeader page="admin" />
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
-        <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
-          <Admin />
-        </Suspense>
-      </main>
-    </div>
+    <AppShell>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+        <Admin />
+      </Suspense>
+    </AppShell>
   );
 }

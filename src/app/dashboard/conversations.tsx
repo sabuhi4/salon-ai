@@ -90,36 +90,50 @@ const Bubble = ({ message }: { message: MessageRow }) => {
 export function Conversations({ rows, reviewUrl }: { rows: readonly MessageRow[]; reviewUrl: string }) {
   const conversations = groupByClient(rows);
   const now = new Date();
-  if (conversations.length === 0) return <p className="text-sm text-muted-foreground">No messages yet. When a client calls or texts, the chat shows up here.</p>;
+  if (conversations.length === 0)
+    return (
+      <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+        No messages yet. When a client calls or texts, the chat shows up here.
+      </p>
+    );
 
   return (
-    <ul className="flex flex-col gap-2">
-      {conversations.map((c) => (
-        <li key={c.clientPhone}>
-          <details open={c.openCount > 0} className="group rounded-xl border bg-card">
-            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
-              <span className="font-medium">{c.clientPhone === SUMMARY_PHONE ? "Daily summaries" : c.clientPhone}</span>
-              {c.openCount > 0 && <Badge className="bg-amber-100 text-amber-800">{c.openCount} need you</Badge>}
-              {c.messages[0]?.missed_call && <MissedCallTag time={formatClock(c.messages[0].created_at)} />}
-              <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                {formatTime(c.lastAt)}
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
-              </span>
-            </summary>
-            <div className="flex flex-col gap-3 border-t px-4 py-4">
-              {c.messages.map((m) => (
-                <Bubble key={m.id} message={m} />
-              ))}
-              {c.clientPhone !== SUMMARY_PHONE && (
-                <ReviewAskButton
-                  clientPhone={c.clientPhone}
-                  status={outreachStatus(c.messages, "review_ask", now, reviewUrl)}
-                />
-              )}
-            </div>
-          </details>
-        </li>
-      ))}
+    <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+      {conversations.map((c) => {
+        const last = c.messages[c.messages.length - 1];
+        const isSummary = c.clientPhone === SUMMARY_PHONE;
+        return (
+          <li key={c.clientPhone}>
+            <details open={c.openCount > 0} className="group">
+              <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 group-open:bg-muted/40 md:px-5 [&::-webkit-details-marker]:hidden">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-medium tabular-nums">{isSummary ? "Daily summaries" : c.clientPhone}</span>
+                    {c.openCount > 0 && <Badge className="bg-violet-100 text-violet-800">{c.openCount} need you</Badge>}
+                    {c.messages[0]?.missed_call && <MissedCallTag time={formatClock(c.messages[0].created_at)} />}
+                  </div>
+                  {last && <p className="truncate text-sm text-muted-foreground">{last.body}</p>}
+                </div>
+                <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-xs text-muted-foreground tabular-nums">
+                  {formatTime(c.lastAt)}
+                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+                </span>
+              </summary>
+              <div className="flex flex-col gap-3 border-t bg-background px-4 py-4 md:px-5">
+                {c.messages.map((m) => (
+                  <Bubble key={m.id} message={m} />
+                ))}
+                {!isSummary && (
+                  <ReviewAskButton
+                    clientPhone={c.clientPhone}
+                    status={outreachStatus(c.messages, "review_ask", now, reviewUrl)}
+                  />
+                )}
+              </div>
+            </details>
+          </li>
+        );
+      })}
     </ul>
   );
 }

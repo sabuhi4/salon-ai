@@ -138,3 +138,52 @@
   --muted-foreground: #5e554a;
   --border: rgb(31 27 22 / 8%);
 }
+
+/* Owner app and admin (2026-11-22 "Standard app"): white work area, zinc side menu, one violet accent. */
+.app {
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #6d28d9;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #8b5cf6;
+  --sidebar: #f7f7f8;
+  --sidebar-border: #e4e4e7;
+  --radius: 0.75rem;
+}
+.app ::selection {
+  background: #ede9fe;
+  color: #18181b;
+}
+.app :focus-visible {
+  outline-color: #8b5cf6;
+}
+/* Owner app controls: roomy on desktop, 44px touch targets on phones. */
+.app [data-slot="input"] {
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+}
+.app [data-slot="textarea"] {
+  padding: 0.625rem 0.75rem;
+}
+.app [data-slot="button"] {
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+}
+@media (max-width: 767px) {
+  .app [data-slot="button"],
+  .app [data-slot="input"] {
+    min-height: 2.75rem;
+  }
+}

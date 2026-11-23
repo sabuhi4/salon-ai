@@ -107,6 +107,7 @@ Section order: header → hero → why (pain) → demo video → how it works �
 | 2026-11-15 | `/groomers` localhost | 17/17 | 0/11 | same + N3 (video shows a salon) |
 | 2026-11-15 | `/privacy`, `/terms`, `/support` localhost | 3/3 | 0/1 | L4 table of contents |
 | 2026-11-15 | `/dashboard` localhost (features 13–14) | 4/4 (D1–D4) | 2/2 (D5 short dates, D6 focus) | Win-back list with clients not seen (no client older than 6 weeks in demo data; logic checked by script); nav now always a second row (6 links do not fit the 768 px bar) |
+| 2026-11-22 | `/dashboard` localhost, new "Try your assistant" card | 4/4 by script (D2 empty state with sample questions, D3 reply / alert / error shown, D4 same bubbles and card) | D6 not checked | Screenshots not taken: Chrome extension down and the tab was not on screen; take phone + desktop shots before going live |
 | — | login | not scored yet | | next UI change there |
 
 ## Candidates

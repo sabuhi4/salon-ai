@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import type { UIMessage } from "ai";
 import { z } from "zod";
 import { getAiEnv } from "@/lib/env";
 import { type Salon, salonInfoText } from "@/lib/salon";
@@ -11,6 +12,9 @@ const ReplySchema = z.object({
 });
 
 export type AiReply = z.infer<typeof ReplySchema>;
+
+// Dashboard "Try your assistant" chat: the reply text plus a hand-off part when the owner would be alerted.
+export type TryMessage = UIMessage<never, { handoff: { ownerNote: string } }>;
 
 const handOff = (salon: Salon, ownerNote: string): AiReply => ({
   reply: `Thanks for your message! Someone from ${salon.name} will text you back soon.`,

@@ -17,7 +17,7 @@
 - Middleware is `src/proxy.ts` (Next 16 name). It refreshes the session, redirects signed-out `/dashboard` and `/admin` visitors to `/login`, and 404s signed-in non-operators at `/admin` (`ADMIN_EMAILS`); every page and action re-checks the user
 - Dynamic pages call `connection()` before reading request-time data
 - Server Actions live next to their route in `actions.ts` (for example `src/app/dashboard/actions.ts`), not in a shared `src/actions/` folder
-- Route Handlers (`route.ts`) only for external callers: Twilio webhooks, Vercel Cron, Supabase auth confirm
+- Route Handlers (`route.ts`) only for external callers: Twilio webhooks, Vercel Cron, Supabase auth confirm, plus the dashboard test chat `/dashboard/try-assistant` (AI SDK `useChat` needs a POST stream route; it re-checks the owner like an action)
 
 ## File Organization
 

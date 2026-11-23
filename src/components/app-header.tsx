@@ -18,6 +18,7 @@ const SECTION_LINKS = [
   { href: "/dashboard#missed-call", label: "Missed-call text" },
   { href: "/dashboard#services", label: "Services" },
   { href: "/dashboard#salon-info", label: "Salon info" },
+  { href: "/dashboard#try-assistant", label: "Try it" },
 ] as const;
 
 const linkClass = buttonVariants({ variant: "ghost", size: "sm" });

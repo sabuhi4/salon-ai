@@ -12,6 +12,7 @@ import { type CallsSavedProps, StatsRow } from "./calls-saved";
 import { Conversations, type MessageRow } from "./conversations";
 import { AiSwitch, MissedCallForm, SalonForm } from "./forms";
 import { ServicesTable } from "./services-table";
+import { TryAssistant } from "./try-assistant";
 import { WinBack, type WinBackProps } from "./win-back";
 
 async function Dashboard() {
@@ -137,6 +138,16 @@ async function Dashboard() {
         </CardHeader>
         <CardContent>
           <SalonForm salon={salon} />
+        </CardContent>
+      </Card>
+
+      <Card id="try-assistant" className="scroll-mt-28">
+        <CardHeader>
+          <CardTitle>Try your assistant</CardTitle>
+          <CardDescription>Text it like a client. You see the same reply a client would get.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TryAssistant />
         </CardContent>
       </Card>
     </>

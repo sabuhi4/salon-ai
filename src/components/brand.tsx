@@ -7,7 +7,7 @@ export function Brand({ href = "/dashboard" }: { href?: string }) {
       <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <MessageCircleHeart className="size-4.5" />
       </span>
-      Salon AI
+      Northfield Labs
     </Link>
   );
 }

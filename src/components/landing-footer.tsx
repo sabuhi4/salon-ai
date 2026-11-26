@@ -58,7 +58,7 @@ export const LandingFooter = () => (
       </nav>
     </div>
     <div className="mx-auto w-full max-w-5xl border-t border-background/15 px-6 py-6 text-xs text-background/60">
-      © 2026 Northfield Labs · Salon AI
+      © 2026 Northfield Labs
     </div>
   </footer>
 );

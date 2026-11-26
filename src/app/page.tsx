@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { IndustryLanding, type LandingCopy } from "@/components/industry-landing";
 
 export const metadata: Metadata = {
-  title: "Salon AI · Missed-call text-back for salons",
+  title: "Northfield Labs · Missed-call text-back for salons",
   description:
-    "When you miss a call, Salon AI texts the client back and answers questions about your prices and hours. First month free.",
+    "When you miss a call, Northfield Labs texts the client back and answers questions about your prices and hours. First month free.",
 };
 
 const COPY: LandingCopy = {
   eyebrow: "Missed-call text-back for salons",
   headline: "Never lose a client to a missed call",
-  lead: "Salon AI texts callers back when you can't pick up, and answers their questions about your prices and hours.",
+  lead: "Northfield Labs texts callers back when you can't pick up, and answers their questions about your prices and hours.",
   chat: {
     initials: "DS",
     name: "Demo Salon",
@@ -35,7 +35,7 @@ const COPY: LandingCopy = {
   steps: [
     {
       title: "A client calls while you're busy",
-      text: "You miss the call while you work. Salon AI texts the client right away, so they don't call another salon.",
+      text: "You miss the call while you work. Northfield Labs texts the client right away, so they don't call another salon.",
       missedCall: true,
     },
     {

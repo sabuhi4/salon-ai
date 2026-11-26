@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Salon AI",
+  title: "Northfield Labs",
   description: "Missed-call text-back and AI replies for salons",
 };
 

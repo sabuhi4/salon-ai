@@ -1,15 +1,15 @@
 "use client";
 
-import { Check, Send, Star, Undo2 } from "lucide-react";
+import { Bot, Check, Send, Star, Undo2 } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Field } from "@/components/field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { type OutreachStatus, shortDate } from "@/lib/outreach";
+import { OWNER_REPLY_MAX, type OutreachStatus, shortDate } from "@/lib/outreach";
 import { buildMissedCallText, MISSED_CALL_MAX, type Salon, STOP_LINE } from "@/lib/salon";
-import { type ActionState, askForReview, sendWinBack, setAiPaused, setMessageResolved, setMissedCallText, updateSalon } from "./actions";
+import { type ActionState, askForReview, handBackToAi, sendOwnerReply, sendWinBack, setAiPaused, setMessageResolved, setMissedCallText, updateSalon } from "./actions";
 
 const idle: ActionState = { ok: true, message: "" };
 
@@ -211,6 +211,62 @@ export function WinBackButton({ clientPhone }: { clientPhone: string }) {
           <Send /> {pending ? "Sending…" : "Send come-back text"}
         </Button>
       )}
+    </form>
+  );
+}
+
+// Reply box under a client conversation (feature 15). After a send the AI stays quiet for this client.
+export function OwnerReplyForm({ clientPhone, optedOut }: { clientPhone: string; optedOut: boolean }) {
+  const [text, setText] = useState("");
+  const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const result = await sendOwnerReply(prev, formData);
+    if (result.ok) setText("");
+    return result;
+  }, idle);
+  const id = `reply-${clientPhone}`;
+
+  if (optedOut) return <p className="border-t pt-3 text-xs text-muted-foreground">Opted out of texts. You cannot reply.</p>;
+
+  return (
+    <form action={formAction} className="flex flex-col gap-2 border-t pt-3">
+      <input type="hidden" name="clientPhone" value={clientPhone} />
+      <label htmlFor={id} className="text-sm font-medium">
+        Reply yourself
+      </label>
+      <Textarea
+        id={id}
+        name="body"
+        rows={2}
+        maxLength={OWNER_REPLY_MAX}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Type your text to the client…"
+        aria-describedby={`${id}-hint`}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" size="sm" disabled={pending || !text.trim()}>
+          <Send /> {pending ? "Sending…" : "Send"}
+        </Button>
+        <span id={`${id}-hint`} className="text-xs text-muted-foreground tabular-nums">
+          {text.trim().length} / {OWNER_REPLY_MAX} · The AI stops answering this client until you hand it back.
+        </span>
+        <Status state={state} />
+      </div>
+    </form>
+  );
+}
+
+export function HandBackButton({ clientPhone }: { clientPhone: string }) {
+  const [state, formAction, pending] = useActionState(handBackToAi, idle);
+
+  return (
+    <form action={formAction} className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <input type="hidden" name="clientPhone" value={clientPhone} />
+      <span className="flex-1">You are handling this chat. The AI does not answer this client.</span>
+      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+        <Bot /> {pending ? "Saving…" : "Hand back to AI"}
+      </Button>
+      <Status state={state} />
     </form>
   );
 }

@@ -2,7 +2,8 @@ import { STOP_LINE } from "@/lib/salon";
 
 // Texts the owner sends on purpose (features 13-14), plus the rules that keep them safe.
 export type OutreachKind = "review_ask" | "win_back";
-export type MessageKind = "chat" | OutreachKind;
+// owner_reply: a text the owner typed in the inbox (feature 15).
+export type MessageKind = "chat" | "owner_reply" | OutreachKind;
 
 export type OutreachRow = Readonly<{
   direction: "in" | "out" | "owner";
@@ -30,6 +31,8 @@ export const isOptedOut = (rows: readonly OutreachRow[]): boolean => {
     .find((word) => OPT_OUT.has(word) || OPT_IN.has(word));
   return last !== undefined && OPT_OUT.has(last);
 };
+
+export const OWNER_REPLY_MAX = 480;
 
 export const lastSentAt = (rows: readonly OutreachRow[], kind: OutreachKind): string | null =>
   rows

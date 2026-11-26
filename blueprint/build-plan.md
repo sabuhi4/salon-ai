@@ -35,7 +35,7 @@ Shipped features are checked (from git history and the code). New items are unch
 
 Ideas 15–19 come from Kompot's user guide (kompotai/docs, read 2026-11-25), adapted for Salon AI.
 
-- [ ] 15. **Owner replies from the inbox** - owner types a reply to a client in a conversation; AI stays quiet for that client until the owner hands it back
+- [x] 15. **Owner replies from the inbox** - owner types a reply to a client in a conversation; AI stays quiet for that client until the owner hands it back
 - [ ] 16. **Smart review request** - a day after a visit, ask "how was it?"; a happy answer gets the review link, an unhappy one alerts the owner (builds on 13)
 - [ ] 17. **Rebook reminder** - 18 days after a visit, if the client has not booked again, one text with the booking link (marketing: only clients who agreed)
 - [ ] 18. **Automatic win-back with codes** - reminder at 6 weeks, $10 code at 10 weeks, $20 code at 20 weeks; stops when the client comes back (builds on 14)

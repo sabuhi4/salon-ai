@@ -1,6 +1,6 @@
 import twilio from "twilio";
 import { generateReply } from "@/lib/ai";
-import { getSalonByNumber, logMessage } from "@/lib/db";
+import { getSalonByNumber, isOwnerHandling, logMessage } from "@/lib/db";
 import type { Salon } from "@/lib/salon";
 import { formToParams, isValidTwilioRequest, sendSms } from "@/lib/twilio";
 
@@ -51,10 +51,16 @@ export async function POST(request: Request): Promise<Response> {
       return twimlResponse(twiml.toString());
     }
 
-    // AI paused by the owner: save the text as "Needs you", alert the owner, send no reply.
-    if (salon.aiPaused) {
+    // AI paused for the salon, or the owner is handling this client: save the text as
+    // "Needs you", alert the owner, send no reply.
+    const quietReason = salon.aiPaused
+      ? "AI is paused"
+      : (await isOwnerHandling(salon.id, from))
+        ? "You are handling this chat"
+        : null;
+    if (quietReason) {
       await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body, needsOwner: true });
-      await notifyOwner(salon, from, `AI is paused. They texted: ${body.slice(0, 120)}`);
+      await notifyOwner(salon, from, `${quietReason}. They texted: ${body.slice(0, 120)}`);
       return twimlResponse(twiml.toString());
     }
 

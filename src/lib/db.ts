@@ -56,3 +56,21 @@ export const logMessage = async (message: NewMessage): Promise<void> => {
     console.error("[db] logMessage failed:", error);
   }
 };
+
+// True when the owner is handling this client in the inbox (feature 15): the AI stays quiet.
+// A read error counts as "not handling", so the client still gets an answer.
+export const isOwnerHandling = async (salonId: string, clientPhone: string): Promise<boolean> => {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("ai_off_clients")
+      .select("client_phone")
+      .eq("salon_id", salonId)
+      .eq("client_phone", clientPhone)
+      .maybeSingle();
+    if (error) throw error;
+    return data !== null;
+  } catch (error) {
+    console.error("[db] isOwnerHandling failed:", error);
+    return false;
+  }
+};

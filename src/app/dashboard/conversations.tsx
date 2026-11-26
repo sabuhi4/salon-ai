@@ -1,9 +1,9 @@
 import { Bell, ChevronDown } from "lucide-react";
 import { MissedCallTag } from "@/components/missed-call-tag";
 import { Badge } from "@/components/ui/badge";
-import { type MessageKind, outreachStatus } from "@/lib/outreach";
+import { isOptedOut, type MessageKind, outreachStatus } from "@/lib/outreach";
 import { SUMMARY_PHONE } from "@/lib/summary";
-import { ResolveButton, ReviewAskButton } from "./forms";
+import { HandBackButton, OwnerReplyForm, ResolveButton, ReviewAskButton } from "./forms";
 
 export type MessageRow = {
   id: string;
@@ -79,7 +79,7 @@ const Bubble = ({ message }: { message: MessageRow }) => {
       </p>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>
-          {fromClient ? "Client" : message.kind === "review_ask" ? "Review ask" : message.kind === "win_back" ? "Come-back text" : "AI reply"} · {formatTime(message.created_at)}
+          {fromClient ? "Client" : message.kind === "owner_reply" ? "You" : message.kind === "review_ask" ? "Review ask" : message.kind === "win_back" ? "Come-back text" : "AI reply"} · {formatTime(message.created_at)}
         </span>
         {message.needs_owner && <ResolveButton id={message.id} resolved={Boolean(message.resolved_at)} />}
       </div>
@@ -87,7 +87,15 @@ const Bubble = ({ message }: { message: MessageRow }) => {
   );
 };
 
-export function Conversations({ rows, reviewUrl }: { rows: readonly MessageRow[]; reviewUrl: string }) {
+export function Conversations({
+  rows,
+  reviewUrl,
+  handlingPhones,
+}: {
+  rows: readonly MessageRow[];
+  reviewUrl: string;
+  handlingPhones: ReadonlySet<string>;
+}) {
   const conversations = groupByClient(rows);
   const now = new Date();
   if (conversations.length === 0)
@@ -124,10 +132,14 @@ export function Conversations({ rows, reviewUrl }: { rows: readonly MessageRow[]
                   <Bubble key={m.id} message={m} />
                 ))}
                 {!isSummary && (
-                  <ReviewAskButton
-                    clientPhone={c.clientPhone}
-                    status={outreachStatus(c.messages, "review_ask", now, reviewUrl)}
-                  />
+                  <>
+                    {handlingPhones.has(c.clientPhone) && <HandBackButton clientPhone={c.clientPhone} />}
+                    <OwnerReplyForm clientPhone={c.clientPhone} optedOut={isOptedOut(c.messages)} />
+                    <ReviewAskButton
+                      clientPhone={c.clientPhone}
+                      status={outreachStatus(c.messages, "review_ask", now, reviewUrl)}
+                    />
+                  </>
                 )}
               </div>
             </details>

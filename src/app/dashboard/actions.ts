@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { logMessage } from "@/lib/db";
-import { isQuiet, type OutreachRow, outreachStatus, RESEND_DAYS, reviewAskText, shortDate, WIN_BACK_AFTER_DAYS, winBackText } from "@/lib/outreach";
+import { isOptedOut, isQuiet, OWNER_REPLY_MAX, type OutreachRow, outreachStatus, RESEND_DAYS, reviewAskText, shortDate, WIN_BACK_AFTER_DAYS, winBackText } from "@/lib/outreach";
 import { MISSED_CALL_MAX } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 import { isE164, sendSms } from "@/lib/twilio";
@@ -243,5 +243,54 @@ export async function sendWinBack(_prev: ActionState, formData: FormData): Promi
     }
     await logMessage({ salonId, direction: "out", clientPhone, body, kind: "win_back" });
     return { ok: true, message: "Come-back text sent." };
+  });
+}
+
+const OwnerReplySchema = z
+  .string()
+  .trim()
+  .min(1, "Write a reply first.")
+  .max(OWNER_REPLY_MAX, `Use at most ${OWNER_REPLY_MAX} characters.`);
+
+// The owner texts a client from the inbox (feature 15); the AI then stays quiet for that client.
+export async function sendOwnerReply(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const clientPhone = String(formData.get("clientPhone") ?? "");
+  if (!isE164(clientPhone)) return fail("Unknown client.");
+  const body = OwnerReplySchema.safeParse(formData.get("body") ?? "");
+  if (!body.success) return fail(firstIssue(body.error));
+
+  return run(async () => {
+    const { supabase, salonId } = await requireOwnerSalon();
+    const rows = await loadClientRows(supabase, salonId, clientPhone);
+    if (!rows) return fail("Could not check this client.");
+    if (rows.length === 0) return fail("Unknown client.");
+    if (isOptedOut(rows)) return fail("This client opted out.");
+
+    const sent = await sendSms(clientPhone, body.data);
+    if (!sent.ok) {
+      console.error("[dashboard] Owner reply failed:", sent.error);
+      return fail(sendError(sent.code));
+    }
+    await logMessage({ salonId, direction: "out", clientPhone, body: body.data, kind: "owner_reply" });
+
+    const { error } = await supabase
+      .from("ai_off_clients")
+      .upsert({ salon_id: salonId, client_phone: clientPhone }, { onConflict: "salon_id,client_phone", ignoreDuplicates: true });
+    if (error) {
+      console.error("[dashboard] Could not mark owner handling:", error);
+      return { ok: true, message: "Sent. The AI may still answer this client." };
+    }
+    return { ok: true, message: "Sent." };
+  });
+}
+
+export async function handBackToAi(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const clientPhone = String(formData.get("clientPhone") ?? "");
+  if (!isE164(clientPhone)) return fail("Unknown client.");
+
+  return run(async () => {
+    const { supabase, salonId } = await requireOwnerSalon();
+    const { error } = await supabase.from("ai_off_clients").delete().eq("salon_id", salonId).eq("client_phone", clientPhone);
+    return error ? fail("Could not hand the chat back.") : { ok: true, message: "" };
   });
 }

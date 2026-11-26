@@ -64,6 +64,10 @@ off to the owner when the AI cannot help.
    weeks old (within 12 months); owner taps "Send come-back text" per client
    (booking link + STOP line). Max once per client per 90 days; skips opted-out
    clients; replies go to the normal AI flow.
+15. [x] **Owner replies from the inbox** - owner types a reply under a client's
+   conversation (1-480 chars, not to opted-out clients); the AI then stays quiet
+   for that client (texts saved as "Needs you" + owner alert) until the owner taps
+   "Hand back to AI". Missed-call texts are unchanged.
 
 ## Data model
 
@@ -106,10 +110,18 @@ applied ones.
 - `resolved_at` (timestamptz, nullable) - set by mark-as-done
 - `missed_call` (bool, default `false`) - feature 11; set by the voice webhook,
   the nightly summary counts missed calls by it (old rows backfilled)
-- `kind` (`chat` | `review_ask` | `win_back`, default `chat`) - features 13-14
-  (migration 0006); set only by the server
+- `kind` (`chat` | `review_ask` | `win_back` | `owner_reply`, default `chat`) -
+  features 13-15 (migrations 0006, 0007); set only by the server
 - `created_at`; index `(salon_id, created_at desc)`
 - RLS: owner reads own; may update only `resolved_at`. Inserts are server-only.
+
+### ai_off_clients
+
+- Feature 15 (migration 0007). `salon_id` (fk `salons`, cascade), `client_phone`
+  (E.164), `created_at`; pk `(salon_id, client_phone)`. A row = the owner is
+  handling this client, so the AI does not answer them.
+- RLS: owner selects/inserts/deletes own salon's rows; the SMS webhook reads it
+  with the secret key.
 
 ### support_tickets
 

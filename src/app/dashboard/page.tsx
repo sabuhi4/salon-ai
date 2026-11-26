@@ -23,6 +23,15 @@ async function Inbox() {
     .returns<MessageRow[]>();
 
   const rows = messages ?? [];
+
+  // Clients the owner is handling (feature 15). On a read error, show none: the reply box still works.
+  const { data: handling, error: handlingError } = await supabase
+    .from("ai_off_clients")
+    .select("client_phone")
+    .eq("salon_id", salon.id)
+    .returns<{ client_phone: string }[]>();
+  if (handlingError) console.error("[inbox] ai_off_clients read failed:", handlingError.message);
+  const handlingPhones = new Set((handling ?? []).map((h) => h.client_phone));
   const needsYou = rows.filter((m) => m.needs_owner && !m.resolved_at).length;
 
   // Separate from the 300-row conversation list so a busy month is counted in full.
@@ -75,7 +84,7 @@ async function Inbox() {
         <h2 id="conversations" className="text-lg font-semibold">
           Conversations
         </h2>
-        <Conversations rows={rows} reviewUrl={salon.reviewUrl} />
+        <Conversations rows={rows} reviewUrl={salon.reviewUrl} handlingPhones={handlingPhones} />
       </section>
 
       <section aria-labelledby="win-back" className="flex flex-col gap-3">

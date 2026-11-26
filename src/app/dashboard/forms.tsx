@@ -177,12 +177,12 @@ export function ReviewAskButton({ clientPhone, status }: { clientPhone: string; 
   const note =
     status.state === "no-link" ? (
       <>
-        Add a <a href="/dashboard/settings#salon-info" className="underline underline-offset-2">review link</a> to ask for reviews.
+        Add a <a href="/dashboard/settings#salon-info" className="underline underline-offset-2">review link</a> to ask how a visit went.
       </>
     ) : status.state === "opted-out" ? (
       "Opted out of texts."
     ) : status.state === "sent-recently" ? (
-      `Review asked ${shortDate(status.sentAt)}.`
+      `Asked how it went ${shortDate(status.sentAt)}.`
     ) : null;
 
   return (
@@ -190,7 +190,7 @@ export function ReviewAskButton({ clientPhone, status }: { clientPhone: string; 
       <input type="hidden" name="clientPhone" value={clientPhone} />
       {note ?? (
         <Button type="submit" variant="outline" size="sm" disabled={pending || (state.ok && Boolean(state.message))}>
-          <Star /> {pending ? "Sending…" : "Ask for a review"}
+          <Star /> {pending ? "Sending…" : "Ask how it went"}
         </Button>
       )}
       <Status state={state} />

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { logMessage } from "@/lib/db";
-import { isOptedOut, isQuiet, OWNER_REPLY_MAX, type OutreachRow, outreachStatus, RESEND_DAYS, reviewAskText, shortDate, WIN_BACK_AFTER_DAYS, winBackText } from "@/lib/outreach";
+import { isOptedOut, isQuiet, OWNER_REPLY_MAX, type OutreachRow, outreachStatus, RESEND_DAYS, shortDate, visitCheckText, WIN_BACK_AFTER_DAYS, winBackText } from "@/lib/outreach";
 import { MISSED_CALL_MAX } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 import { isE164, sendSms } from "@/lib/twilio";
@@ -192,21 +192,21 @@ export async function askForReview(_prev: ActionState, formData: FormData): Prom
     if (!rows) return fail("Could not check this client.");
     if (rows.length === 0) return fail("Unknown client.");
 
-    const status = outreachStatus(rows, "review_ask", new Date(), salon.review_url);
+    const status = outreachStatus(rows, "visit_check", new Date(), salon.review_url);
     if (status.state === "no-link") return fail("Add your review link in Salon info first.");
     if (status.state === "opted-out") return fail("This client opted out.");
     if (status.state === "sent-recently") {
       return fail(`You asked this client on ${shortDate(status.sentAt)}. Try again after ${RESEND_DAYS} days.`);
     }
 
-    const body = reviewAskText(salon.name, salon.review_url);
+    const body = visitCheckText(salon.name);
     const sent = await sendSms(clientPhone, body);
     if (!sent.ok) {
       console.error("[dashboard] Review ask failed:", sent.error);
       return fail(sendError(sent.code));
     }
-    await logMessage({ salonId, direction: "out", clientPhone, body, kind: "review_ask" });
-    return { ok: true, message: "Review ask sent." };
+    await logMessage({ salonId, direction: "out", clientPhone, body, kind: "visit_check" });
+    return { ok: true, message: "Sent. A happy answer gets your review link." };
   });
 }
 

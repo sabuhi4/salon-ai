@@ -1,7 +1,8 @@
 import { STOP_LINE } from "@/lib/salon";
 
 // Texts the owner sends on purpose (features 13-14), plus the rules that keep them safe.
-export type OutreachKind = "review_ask" | "win_back";
+// visit_check: "How was your visit?" (feature 16); a happy reply then gets a review_ask with the link.
+export type OutreachKind = "review_ask" | "win_back" | "visit_check";
 // owner_reply: a text the owner typed in the inbox (feature 15).
 export type MessageKind = "chat" | "owner_reply" | OutreachKind;
 
@@ -19,8 +20,26 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const OPT_OUT = new Set(["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT", "OPTOUT", "REVOKE"]);
 const OPT_IN = new Set(["START", "UNSTOP", "YES"]);
 
-export const reviewAskText = (salonName: string, reviewUrl: string): string =>
-  `Thanks for visiting ${salonName}! If you have a minute, a quick review helps us a lot: ${reviewUrl} ${STOP_LINE}`;
+export const visitCheckText = (salonName: string): string =>
+  `Hi from ${salonName}! Thanks for your visit. How did it go? Just reply to this text. ${STOP_LINE}`;
+
+export const happyReplyText = (salonName: string, reviewUrl: string): string =>
+  `So glad you enjoyed it! A quick review helps ${salonName} a lot: ${reviewUrl}`;
+
+export const unhappyReplyText = (salonName: string): string =>
+  `We're sorry to hear that. The owner of ${salonName} will text you soon to make it right.`;
+
+export const VISIT_CHECK_HOURS = 72;
+
+// True when the client's latest text from us is a visit check from the last 3 days and they have
+// not answered it yet, so this message is their answer.
+export const isVisitCheckAnswer = (rows: readonly OutreachRow[], now: Date): boolean => {
+  const latest = [...rows]
+    .filter((r) => r.direction !== "owner")
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  if (!latest || latest.direction !== "out" || latest.kind !== "visit_check") return false;
+  return now.getTime() - new Date(latest.created_at).getTime() < VISIT_CHECK_HOURS * 60 * 60 * 1000;
+};
 
 // The client's latest opt-out or opt-in keyword decides; no keyword means not opted out.
 export const isOptedOut = (rows: readonly OutreachRow[]): boolean => {
@@ -34,9 +53,13 @@ export const isOptedOut = (rows: readonly OutreachRow[]): boolean => {
 
 export const OWNER_REPLY_MAX = 480;
 
+// A visit check also counts earlier review asks, so a client is not asked twice in 90 days.
+const sameKind = (kind: OutreachKind, rowKind: MessageKind): boolean =>
+  rowKind === kind || (kind === "visit_check" && rowKind === "review_ask");
+
 export const lastSentAt = (rows: readonly OutreachRow[], kind: OutreachKind): string | null =>
   rows
-    .filter((r) => r.direction === "out" && r.kind === kind)
+    .filter((r) => r.direction === "out" && sameKind(kind, r.kind))
     .reduce<string | null>((latest, r) => (latest === null || r.created_at > latest ? r.created_at : latest), null);
 
 export type OutreachStatus =

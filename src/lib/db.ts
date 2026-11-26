@@ -1,4 +1,4 @@
-import type { MessageKind } from "@/lib/outreach";
+import type { MessageKind, OutreachRow } from "@/lib/outreach";
 import { type Salon, SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -72,5 +72,24 @@ export const isOwnerHandling = async (salonId: string, clientPhone: string): Pro
   } catch (error) {
     console.error("[db] isOwnerHandling failed:", error);
     return false;
+  }
+};
+
+// The client's recent messages (newest 20), before the current text is logged. Errors → empty list.
+export const getClientRows = async (salonId: string, clientPhone: string): Promise<OutreachRow[]> => {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("messages")
+      .select("direction, body, kind, created_at")
+      .eq("salon_id", salonId)
+      .eq("client_phone", clientPhone)
+      .order("created_at", { ascending: false })
+      .limit(20)
+      .returns<OutreachRow[]>();
+    if (error) throw error;
+    return data ?? [];
+  } catch (error) {
+    console.error("[db] getClientRows failed:", error);
+    return [];
   }
 };

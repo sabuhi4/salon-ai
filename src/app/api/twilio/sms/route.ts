@@ -1,6 +1,7 @@
 import twilio from "twilio";
-import { generateReply } from "@/lib/ai";
-import { getSalonByNumber, isOwnerHandling, logMessage } from "@/lib/db";
+import { classifyVisitReply, generateReply } from "@/lib/ai";
+import { getClientRows, getSalonByNumber, isOwnerHandling, logMessage } from "@/lib/db";
+import { happyReplyText, isVisitCheckAnswer, unhappyReplyText } from "@/lib/outreach";
 import type { Salon } from "@/lib/salon";
 import { formToParams, isValidTwilioRequest, sendSms } from "@/lib/twilio";
 
@@ -64,7 +65,27 @@ export async function POST(request: Request): Promise<Response> {
       return twimlResponse(twiml.toString());
     }
 
+    // Answer to "How was your visit?" (feature 16): happy → review link, unhappy → owner.
+    const answersVisitCheck = isVisitCheckAnswer(await getClientRows(salon.id, from), new Date());
     await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body });
+
+    if (answersVisitCheck) {
+      const mood = await classifyVisitReply(body);
+      if (mood === "happy" && salon.reviewUrl) {
+        const reply = happyReplyText(salon.name, salon.reviewUrl);
+        await logMessage({ salonId: salon.id, direction: "out", clientPhone: from, body: reply, kind: "review_ask" });
+        twiml.message(reply);
+        return twimlResponse(twiml.toString());
+      }
+      if (mood === "unhappy") {
+        const reply = unhappyReplyText(salon.name);
+        const note = `Unhappy after visit: ${body.slice(0, 120)}`;
+        await logMessage({ salonId: salon.id, direction: "out", clientPhone: from, body: reply, needsOwner: true, ownerNote: note });
+        await notifyOwner(salon, from, note);
+        twiml.message(reply);
+        return twimlResponse(twiml.toString());
+      }
+    }
 
     const ai = await generateReply(salon, body);
     await logMessage({

@@ -68,6 +68,10 @@ off to the owner when the AI cannot help.
    conversation (1-480 chars, not to opted-out clients); the AI then stays quiet
    for that client (texts saved as "Needs you" + owner alert) until the owner taps
    "Hand back to AI". Missed-call texts are unchanged.
+16. [x] **Smart review request** - the review button becomes "Ask how it went"
+   (owner taps; same 90-day, opt-out and review-link rules). The client's first
+   reply within 3 days is sorted by Claude: happy → review link text, unhappy →
+   sorry text + "Needs you" + owner alert, unclear → normal AI reply.
 
 ## Data model
 
@@ -110,8 +114,8 @@ applied ones.
 - `resolved_at` (timestamptz, nullable) - set by mark-as-done
 - `missed_call` (bool, default `false`) - feature 11; set by the voice webhook,
   the nightly summary counts missed calls by it (old rows backfilled)
-- `kind` (`chat` | `review_ask` | `win_back` | `owner_reply`, default `chat`) -
-  features 13-15 (migrations 0006, 0007); set only by the server
+- `kind` (`chat` | `review_ask` | `win_back` | `owner_reply` | `visit_check`, default
+  `chat`) - features 13-16 (migrations 0006-0008); set only by the server
 - `created_at`; index `(salon_id, created_at desc)`
 - RLS: owner reads own; may update only `resolved_at`. Inserts are server-only.
 

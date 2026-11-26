@@ -79,7 +79,7 @@ const Bubble = ({ message }: { message: MessageRow }) => {
       </p>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>
-          {fromClient ? "Client" : message.kind === "owner_reply" ? "You" : message.kind === "review_ask" ? "Review ask" : message.kind === "win_back" ? "Come-back text" : "AI reply"} · {formatTime(message.created_at)}
+          {fromClient ? "Client" : message.kind === "owner_reply" ? "You" : message.kind === "visit_check" ? "How-was-it ask" : message.kind === "review_ask" ? "Review ask" : message.kind === "win_back" ? "Come-back text" : "AI reply"} · {formatTime(message.created_at)}
         </span>
         {message.needs_owner && <ResolveButton id={message.id} resolved={Boolean(message.resolved_at)} />}
       </div>
@@ -137,7 +137,7 @@ export function Conversations({
                     <OwnerReplyForm clientPhone={c.clientPhone} optedOut={isOptedOut(c.messages)} />
                     <ReviewAskButton
                       clientPhone={c.clientPhone}
-                      status={outreachStatus(c.messages, "review_ask", now, reviewUrl)}
+                      status={outreachStatus(c.messages, "visit_check", now, reviewUrl)}
                     />
                   </>
                 )}

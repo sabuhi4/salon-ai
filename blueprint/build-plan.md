@@ -32,3 +32,11 @@ Shipped features are checked (from git history and the code). New items are unch
 - [x] 12. **Calls saved stats** - dashboard card for this month: missed calls texted back and clients who replied (vs last month)
 - [x] 13. **Review request text** - owner taps "Ask for a review" in a conversation; the client gets one text with the salon's review link
 - [x] 14. **Win-back text** - dashboard list of clients not heard from in 6+ weeks; owner sends each one a come-back text
+
+Ideas 15–19 come from Kompot's user guide (kompotai/docs, read 2026-11-25), adapted for Salon AI.
+
+- [ ] 15. **Owner replies from the inbox** - owner types a reply to a client in a conversation; AI stays quiet for that client until the owner hands it back
+- [ ] 16. **Smart review request** - a day after a visit, ask "how was it?"; a happy answer gets the review link, an unhappy one alerts the owner (builds on 13)
+- [ ] 17. **Rebook reminder** - 18 days after a visit, if the client has not booked again, one text with the booking link (marketing: only clients who agreed)
+- [ ] 18. **Automatic win-back with codes** - reminder at 6 weeks, $10 code at 10 weeks, $20 code at 20 weeks; stops when the client comes back (builds on 14)
+- [ ] 19. **Skip robocalls** - no missed-call text for spam or robocall numbers (Twilio caller lookup), so texts and money are not wasted

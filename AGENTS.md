@@ -11,9 +11,17 @@ signatures. Preserve genuine human attribution. See
 [Commit and PR attribution](blueprint/context/ai-interaction.md#commit-and-pr-attribution)
 for optional tool settings.
 
+## Rules (mirrors global Rules Layout in `~/.claude/CLAUDE.md`; only what applies here; "global only" = nothing extra)
+
+- **Goal:** Salon AI — first paying salons; state in memory `salon-ai-status.md`, growth in `growth/`.
+- **Workflow:** Proportional engineering + Workflow sections below (Blueprint skills, one feature at a time). Overrides global Workflow for code steps. Accounts and contacts: Twilio, Supabase, Vercel contact and account steps → `~/projects/CLAUDE.md` Projects rows.
+- **Self-Check:** Automatic verification section below; plus global.
+- **Save:** growth findings → `growth/lab.md`, pipeline → `growth/pipeline.csv`, method → skill `growth-lab`.
+- **Layers:** 1 = this file + Blueprint skills; 2 = none in `.claude/settings.json` (pre-push Verify hook is opt-in via `/ci`); 3 = Verify command (Automatic verification below); 4 = Blueprint review gates (Workflow below). Candidate: gate on outreach sends (`growth-lab`).
+
 ## What this is
 
-Salon AI: missed-call text-back and AI SMS replies for small salons.
+Salon AI: missed-call text-back and AI SMS replies for small salons near Boston, MA (towns and targets in `growth/pipeline.csv`).
 Next.js 16, Supabase, Twilio, and the Claude API, hosted on Vercel.
 
 This project is built with the **AI Blueprint**, a workflow layer, not an

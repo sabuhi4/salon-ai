@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { OFFER_URL } from "@/lib/site";
 
 // Industry pages, linked from every page so owners can find their own.
 const INDUSTRIES = [
@@ -28,7 +29,7 @@ export const LandingFooter = () => (
     <div className="mx-auto grid w-full max-w-5xl gap-10 px-6 py-14 sm:grid-cols-[2fr_1fr_1fr]">
       <div className="flex flex-col gap-3">
         <Brand href="/" />
-        <p className="max-w-xs text-sm text-background/70">Missed-call text-back for small local businesses.</p>
+        <p className="max-w-xs text-sm text-background/70">Missed-call text-back and websites for small local businesses.</p>
         <a href={`mailto:${EMAIL}`} className={`text-sm ${FOOTER_LINK}`}>
           {EMAIL}
         </a>
@@ -47,6 +48,9 @@ export const LandingFooter = () => (
             {i.label}
           </Link>
         ))}
+        <a href={OFFER_URL} className={`py-1 ${FOOTER_LINK}`}>
+          Websites
+        </a>
       </nav>
       <nav aria-label="Company" className="flex flex-col gap-2 text-sm">
         <span className="font-medium">Company</span>

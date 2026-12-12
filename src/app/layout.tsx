@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Northfield Labs",
   description: "Missed-call text-back and AI replies for salons",
+  openGraph: { type: "website", siteName: "Northfield Labs" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

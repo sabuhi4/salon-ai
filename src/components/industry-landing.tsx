@@ -1,10 +1,12 @@
 import { Mail, MessageCircle } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { LandingFooter } from "@/components/landing-footer";
 import { MissedCallTag as Tag } from "@/components/missed-call-tag";
 import { buttonVariants } from "@/components/ui/button";
+import { OFFER_URL } from "@/lib/site";
 import { cn } from "cn";
 
 // One landing layout, one copy object per industry (/ = salons, /groomers = dog groomers).
@@ -95,12 +97,14 @@ export function IndustryLanding({ copy }: { copy: LandingCopy }) {
       <header className="border-b">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
           <Brand href="/" />
-          <Link
-            href="/login"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Log in
-          </Link>
+          <nav aria-label="Main" className="flex items-center gap-5 text-sm text-muted-foreground">
+            <a href="#websites" className="py-2 transition-colors hover:text-foreground">
+              Websites
+            </a>
+            <Link href="/login" className="py-2 transition-colors hover:text-foreground">
+              Log in
+            </Link>
+          </nav>
         </div>
       </header>
 
@@ -201,6 +205,36 @@ export function IndustryLanding({ copy }: { copy: LandingCopy }) {
             <InstagramButton />
             <EmailLink />
           </div>
+        </section>
+
+        <section id="websites" aria-labelledby="websites-title" className="flex scroll-mt-8 flex-col gap-8">
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-2">
+              <h2 id="websites-title" className="font-heading text-2xl font-medium tracking-tight">
+                We also build websites
+              </h2>
+              <p className="max-w-lg text-muted-foreground text-pretty">
+                A one-page site with your prices, your hours and a big call button. Live in 3 days, first month free.
+              </p>
+            </div>
+            <a
+              href={OFFER_URL}
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 border-foreground/25 px-5 text-base")}
+            >
+              See websites and prices
+            </a>
+          </div>
+          <figure className="flex flex-col gap-3">
+            <Image
+              src="/work/demo-website.jpg"
+              width={2368}
+              height={1240}
+              sizes="(min-width: 1024px) 976px, 100vw"
+              alt="Example salon website on a computer and on a phone, with Call and Book online buttons"
+              className="h-auto w-full rounded-2xl"
+            />
+            <figcaption className="text-sm text-muted-foreground">Example with a made-up salon</figcaption>
+          </figure>
         </section>
 
         <section aria-labelledby="faq-title" className="flex flex-col gap-6">

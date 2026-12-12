@@ -44,4 +44,5 @@ Temporary second salon with a fake number and no owner phone, signed webhook req
 - Time: the first try was wrong after closing time, so the reply schema now compares the times first (`timeCheck`);
   then 12 of 12 today/now answers were right with three sets of hours.
 - Lint, TypeScript and build pass. Test salon deleted.
-- Not proven: a delivered text to a real phone (Twilio trial), the new "Mark as done" button with its real styling.
+- Live since 2026-12-11; same checks passed on the live site, inbox alert seen at phone and desktop width.
+- Not proven: a delivered text to a real phone (Twilio trial).

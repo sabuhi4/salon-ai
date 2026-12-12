@@ -1,7 +1,7 @@
 import twilio from "twilio";
-import { classifyVisitReply, generateReply } from "@/lib/ai";
+import { chatTurns, classifyVisitReply, generateReply } from "@/lib/ai";
 import { getClientRows, getSalonByNumber, isOwnerHandling, logMessage } from "@/lib/db";
-import { happyReplyText, isVisitCheckAnswer, unhappyReplyText } from "@/lib/outreach";
+import { happyReplyText, isOptedOut, isVisitCheckAnswer, unhappyReplyText } from "@/lib/outreach";
 import type { Salon } from "@/lib/salon";
 import { formToParams, isValidTwilioRequest, sendSms } from "@/lib/twilio";
 
@@ -10,10 +10,10 @@ const PATH = "/api/twilio/sms";
 // Twilio handles these opt-out/opt-in keywords itself; we must not reply to them.
 const KEYWORDS = new Set([
   "STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT", "OPTOUT", "REVOKE",
-  "START", "UNSTOP", "YES", "HELP", "INFO",
+  "START", "UNSTOP", "HELP", "INFO",
 ]);
 
-const isKeyword = (body: string): boolean => KEYWORDS.has(body.trim().toUpperCase());
+const asKeyword = (body: string): string => body.trim().toUpperCase();
 
 const twimlResponse = (twiml: string): Response =>
   new Response(twiml, { status: 200, headers: { "Content-Type": "text/xml" } });
@@ -24,7 +24,7 @@ const notifyOwner = async (salon: Salon, from: string, note: string): Promise<vo
     return;
   }
   const text = `[${salon.name}] Client ${from} needs you: ${note}`;
-  const result = await sendSms(salon.ownerPhone, text);
+  const result = await sendSms({ from: salon.twilioNumber, to: salon.ownerPhone, body: text });
   if (!result.ok) console.error("[sms] Owner alert failed:", result.error);
   await logMessage({ salonId: salon.id, direction: "owner", clientPhone: from, body: text });
 };
@@ -47,7 +47,20 @@ export async function POST(request: Request): Promise<Response> {
       return twimlResponse(twiml.toString());
     }
 
-    if (!body || isKeyword(body)) {
+    const earlier = await getClientRows(salon.id, from);
+    const keyword = asKeyword(body);
+
+    // Twilio opts the client out on CANCEL, so we cannot text back, but they may mean an appointment.
+    if (keyword === "CANCEL") {
+      const note = "They texted CANCEL. If they mean an appointment, please call them: texts to them are now blocked.";
+      await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body, needsOwner: true, ownerNote: note });
+      await notifyOwner(salon, from, note);
+      return twimlResponse(twiml.toString());
+    }
+
+    // YES opts back in only after an opt-out; otherwise it answers our last text.
+    const isPlainYes = keyword === "YES" && !isOptedOut(earlier);
+    if (!body || KEYWORDS.has(keyword) || (keyword === "YES" && !isPlainYes)) {
       await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body });
       return twimlResponse(twiml.toString());
     }
@@ -66,7 +79,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     // Answer to "How was your visit?" (feature 16): happy → review link, unhappy → owner.
-    const answersVisitCheck = isVisitCheckAnswer(await getClientRows(salon.id, from), new Date());
+    const answersVisitCheck = isVisitCheckAnswer(earlier, new Date());
     await logMessage({ salonId: salon.id, direction: "in", clientPhone: from, body });
 
     if (answersVisitCheck) {
@@ -87,16 +100,18 @@ export async function POST(request: Request): Promise<Response> {
       }
     }
 
-    const ai = await generateReply(salon, body);
+    const ai = await generateReply(salon, body, chatTurns(earlier, new Date()));
+    const needsOwner = ai.needsOwner || isPlainYes;
+    const ownerNote = ai.ownerNote || (isPlainYes ? "They texted YES. Check what they agreed to." : "");
     await logMessage({
       salonId: salon.id,
       direction: "out",
       clientPhone: from,
       body: ai.reply,
-      needsOwner: ai.needsOwner,
-      ownerNote: ai.ownerNote || undefined,
+      needsOwner,
+      ownerNote: ownerNote || undefined,
     });
-    if (ai.needsOwner) await notifyOwner(salon, from, ai.ownerNote || body.slice(0, 120));
+    if (needsOwner) await notifyOwner(salon, from, ownerNote || body.slice(0, 120));
 
     twiml.message(ai.reply);
     return twimlResponse(twiml.toString());

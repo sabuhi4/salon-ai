@@ -47,9 +47,9 @@ const requireOwnerSalon = async () => {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Not signed in.");
-  const { data: salon, error } = await supabase.from("salons").select("id").eq("owner_id", auth.user.id).single();
+  const { data: salon, error } = await supabase.from("salons").select("id, twilio_number").eq("owner_id", auth.user.id).single();
   if (error || !salon) throw new Error("No salon found for this account.");
-  return { supabase, salonId: salon.id as string };
+  return { supabase, salonId: salon.id as string, from: salon.twilio_number as string | null };
 };
 
 const run = async (task: () => Promise<ActionState>): Promise<ActionState> => {
@@ -179,7 +179,7 @@ export async function askForReview(_prev: ActionState, formData: FormData): Prom
   if (!isE164(clientPhone)) return fail("Unknown client.");
 
   return run(async () => {
-    const { supabase, salonId } = await requireOwnerSalon();
+    const { supabase, salonId, from } = await requireOwnerSalon();
     const { data: salon, error: salonError } = await supabase
       .from("salons")
       .select("name, review_url")
@@ -200,7 +200,7 @@ export async function askForReview(_prev: ActionState, formData: FormData): Prom
     }
 
     const body = visitCheckText(salon.name);
-    const sent = await sendSms(clientPhone, body);
+    const sent = await sendSms({ from, to: clientPhone, body });
     if (!sent.ok) {
       console.error("[dashboard] Review ask failed:", sent.error);
       return fail(sendError(sent.code));
@@ -215,7 +215,7 @@ export async function sendWinBack(_prev: ActionState, formData: FormData): Promi
   if (!isE164(clientPhone)) return fail("Unknown client.");
 
   return run(async () => {
-    const { supabase, salonId } = await requireOwnerSalon();
+    const { supabase, salonId, from } = await requireOwnerSalon();
     const { data: salon, error: salonError } = await supabase
       .from("salons")
       .select("name, booking_url")
@@ -236,7 +236,7 @@ export async function sendWinBack(_prev: ActionState, formData: FormData): Promi
     if (!isQuiet(rows, now)) return fail(`This client texted in the last ${WIN_BACK_AFTER_DAYS / 7} weeks.`);
 
     const body = winBackText(salon.name, salon.booking_url);
-    const sent = await sendSms(clientPhone, body);
+    const sent = await sendSms({ from, to: clientPhone, body });
     if (!sent.ok) {
       console.error("[dashboard] Win-back text failed:", sent.error);
       return fail(sendError(sent.code));
@@ -260,13 +260,13 @@ export async function sendOwnerReply(_prev: ActionState, formData: FormData): Pr
   if (!body.success) return fail(firstIssue(body.error));
 
   return run(async () => {
-    const { supabase, salonId } = await requireOwnerSalon();
+    const { supabase, salonId, from } = await requireOwnerSalon();
     const rows = await loadClientRows(supabase, salonId, clientPhone);
     if (!rows) return fail("Could not check this client.");
     if (rows.length === 0) return fail("Unknown client.");
     if (isOptedOut(rows)) return fail("This client opted out.");
 
-    const sent = await sendSms(clientPhone, body.data);
+    const sent = await sendSms({ from, to: clientPhone, body: body.data });
     if (!sent.ok) {
       console.error("[dashboard] Owner reply failed:", sent.error);
       return fail(sendError(sent.code));

@@ -29,7 +29,7 @@ export async function GET(request: Request): Promise<Response> {
         const text = buildSummary(salon, dashboardUrl);
         if (!text) return { salon: salon.name, status: "no activity" };
 
-        const sent = await sendSms(salon.owner_phone, text);
+        const sent = await sendSms({ from: salon.twilio_number, to: salon.owner_phone, body: text });
         if (!sent.ok) console.error(`[cron] Summary for ${salon.name} failed:`, sent.error);
         await logMessage({ salonId: salon.id, direction: "owner", clientPhone: SUMMARY_PHONE, body: text });
         return { salon: salon.name, status: sent.ok ? "sent" : "failed" };

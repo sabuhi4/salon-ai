@@ -63,6 +63,7 @@ const Bubble = ({ message }: { message: MessageRow }) => {
           <Bell className="size-3" /> Alert to you · {formatTime(message.created_at)}
         </span>
         <span className="whitespace-pre-line">{message.body}</span>
+        {message.needs_owner && <ResolveButton id={message.id} resolved={Boolean(message.resolved_at)} />}
       </div>
     );
   }

@@ -2,9 +2,12 @@ import type { MessageKind, OutreachRow } from "@/lib/outreach";
 import { type Salon, SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createAdminClient } from "@/lib/supabase/server";
 
+export const MISSED_CALL_FAILED_NOTE = "Missed call. Our text did not reach them, please call them back.";
+
 export type MessageDirection = "in" | "out" | "owner";
 
 export type NewMessage = Readonly<{
+  id?: string;
   salonId: string;
   direction: MessageDirection;
   clientPhone: string;
@@ -41,6 +44,7 @@ export const getSalonByNumber = async (twilioNumber: string): Promise<Salon | nu
 export const logMessage = async (message: NewMessage): Promise<void> => {
   try {
     const { error } = await createAdminClient().from("messages").insert({
+      ...(message.id ? { id: message.id } : {}),
       salon_id: message.salonId,
       direction: message.direction,
       client_phone: message.clientPhone,
@@ -54,6 +58,27 @@ export const logMessage = async (message: NewMessage): Promise<void> => {
     if (error) throw error;
   } catch (error) {
     console.error("[db] logMessage failed:", error);
+  }
+};
+
+// Turns a missed-call text that did not arrive into a "Needs you" alert, so it is not counted as sent.
+// Returns the caller's phone, or null when there was nothing to change (already done, or not found).
+export const markMissedCallTextFailed = async (salonId: string, messageId: string): Promise<string | null> => {
+  try {
+    const { data, error } = await createAdminClient()
+      .from("messages")
+      .update({ direction: "owner", needs_owner: true, body: MISSED_CALL_FAILED_NOTE, owner_note: MISSED_CALL_FAILED_NOTE })
+      .eq("id", messageId)
+      .eq("salon_id", salonId)
+      .eq("direction", "out")
+      .eq("missed_call", true)
+      .select("client_phone")
+      .maybeSingle<{ client_phone: string }>();
+    if (error) throw error;
+    return data?.client_phone ?? null;
+  } catch (error) {
+    console.error("[db] markMissedCallTextFailed failed:", error);
+    return null;
   }
 };
 

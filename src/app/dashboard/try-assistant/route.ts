@@ -1,6 +1,6 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { z } from "zod";
-import { generateReply, type TryMessage } from "@/lib/ai";
+import { type ChatTurn, generateReply, HISTORY_MAX, type TryMessage } from "@/lib/ai";
 import { SALON_SELECT, SalonRowSchema, toSalon } from "@/lib/salon";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,14 +14,25 @@ const BodySchema = z.object({
     .min(1),
 });
 
-const lastClientText = (body: unknown): string => {
+// The test chat as turns, oldest first. Null when the last message is not from the "client".
+const readChat = (body: unknown): { text: string; history: ChatTurn[] } | null => {
   const parsed = BodySchema.safeParse(body);
-  const last = parsed.success ? parsed.data.messages.at(-1) : undefined;
-  if (last?.role !== "user") return "";
-  return last.parts
-    .map((part) => (part.type === "text" ? (part.text ?? "") : ""))
-    .join("")
-    .trim();
+  if (!parsed.success) return null;
+  const turns = parsed.data.messages.map(({ role, parts }): ChatTurn => ({
+    role: role === "user" ? "user" : "assistant",
+    content: parts
+      .map((part) => (part.type === "text" ? (part.text ?? "") : ""))
+      .join("")
+      .trim(),
+  }));
+  const last = turns.at(-1);
+  if (last?.role !== "user" || !last.content) return null;
+  const history = turns
+    .slice(0, -1)
+    .filter((turn) => turn.content)
+    .slice(-HISTORY_MAX)
+    .map((turn) => ({ ...turn, content: turn.content.slice(0, MAX_TEXT) }));
+  return { text: last.content, history };
 };
 
 // "Try your assistant" on the dashboard: the owner texts as a client and sees the exact reply the
@@ -36,12 +47,11 @@ export async function POST(request: Request): Promise<Response> {
     const salonRow = SalonRowSchema.safeParse(row);
     if (error || !salonRow.success) return new Response("No salon found for this account.", { status: 404 });
 
-    const text = lastClientText(await request.json().catch(() => null));
-    if (!text) return new Response("Type a message first.", { status: 400 });
-    if (text.length > MAX_TEXT) return new Response(`Keep it under ${MAX_TEXT} characters, like a real text.`, { status: 400 });
+    const chat = readChat(await request.json().catch(() => null));
+    if (!chat) return new Response("Type a message first.", { status: 400 });
+    if (chat.text.length > MAX_TEXT) return new Response(`Keep it under ${MAX_TEXT} characters, like a real text.`, { status: 400 });
 
-    // Each test message is answered on its own, like the SMS webhook does today.
-    const reply = await generateReply(toSalon(salonRow.data), text);
+    const reply = await generateReply(toSalon(salonRow.data), chat.text, chat.history);
 
     const stream = createUIMessageStream<TryMessage>({
       execute: ({ writer }) => {

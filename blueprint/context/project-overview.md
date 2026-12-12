@@ -182,7 +182,7 @@ contact northfieldlabs.ai@gmail.com.
 - **Build / start:** `npm run build` / `npm run start`
 - **Cron:** `/api/cron/summary` at `0 1 * * *` UTC (`vercel.json`)
 - **Env:** `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `TWILIO_ACCOUNT_SID`,
-  `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `NEXT_PUBLIC_SUPABASE_URL`,
+  `TWILIO_AUTH_TOKEN`, `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
   `PUBLIC_BASE_URL`, `CRON_SECRET`, `ADMIN_EMAILS`
 - **Database:** Supabase project `salon-ai` (us-west-2); migrations by hand in

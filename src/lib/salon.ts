@@ -8,6 +8,8 @@ export type Salon = Readonly<{
   address: string;
   bookingUrl: string;
   ownerPhone: string | null;
+  // The salon's own number: every text to its clients must go out from it.
+  twilioNumber: string | null;
   hours: readonly string[];
   services: readonly Service[];
   notes: readonly string[];
@@ -23,6 +25,7 @@ export const SalonRowSchema = z.object({
   address: z.string(),
   booking_url: z.string(),
   owner_phone: z.string().nullable(),
+  twilio_number: z.string().nullable(),
   hours: z.array(z.string()),
   notes: z.array(z.string()),
   ai_paused: z.boolean(),
@@ -31,7 +34,7 @@ export const SalonRowSchema = z.object({
   services: z.array(z.object({ id: z.string(), name: z.string(), price: z.string(), minutes: z.number() })),
 });
 
-export const SALON_SELECT = "id, name, address, booking_url, owner_phone, hours, notes, ai_paused, missed_call_text, review_url, services(id, name, price, minutes)";
+export const SALON_SELECT = "id, name, address, booking_url, owner_phone, twilio_number, hours, notes, ai_paused, missed_call_text, review_url, services(id, name, price, minutes)";
 
 export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   id: row.id,
@@ -39,6 +42,7 @@ export const toSalon = (row: z.infer<typeof SalonRowSchema>): Salon => ({
   address: row.address,
   bookingUrl: row.booking_url,
   ownerPhone: row.owner_phone,
+  twilioNumber: row.twilio_number,
   hours: row.hours,
   notes: row.notes,
   aiPaused: row.ai_paused,

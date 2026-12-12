@@ -1,11 +1,8 @@
 import { z } from "zod";
 
-const phone = z.string().regex(/^\+[1-9]\d{6,14}$/, "Use E.164 format, e.g. +16175550123");
-
 const twilioSchema = z.object({
   TWILIO_ACCOUNT_SID: z.string().startsWith("AC"),
   TWILIO_AUTH_TOKEN: z.string().min(1),
-  TWILIO_PHONE_NUMBER: phone,
   // Public URL Twilio calls (tunnel in dev, Vercel in prod). Needed to check Twilio's signature.
   PUBLIC_BASE_URL: z.url(),
 });

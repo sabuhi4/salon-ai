@@ -10,6 +10,7 @@ const SummaryRowSchema = z.object({
   id: z.string(),
   name: z.string(),
   owner_phone: z.string(),
+  twilio_number: z.string().nullable(),
   messages: z.array(
     z.object({
       direction: z.enum(["in", "out", "owner"]),
@@ -29,7 +30,7 @@ export type SalonActivity = z.infer<typeof SummaryRowSchema>;
 export const getActivitySince = async (since: Date): Promise<SalonActivity[]> => {
   const { data, error } = await createAdminClient()
     .from("salons")
-    .select("id, name, owner_phone, messages(direction, client_phone, body, needs_owner, owner_note, resolved_at, missed_call)")
+    .select("id, name, owner_phone, twilio_number, messages(direction, client_phone, body, needs_owner, owner_note, resolved_at, missed_call)")
     .not("owner_phone", "is", null)
     .gte("messages.created_at", since.toISOString());
   if (error) throw error;

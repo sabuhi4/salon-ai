@@ -29,12 +29,23 @@ export const formToParams = (form: FormData): Record<string, string> =>
     [...form.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
 
-export const sendSms = async (to: string, body: string): Promise<SendResult> => {
+type Sms = Readonly<{
+  // The salon's own Twilio number, so replies come back to the right salon.
+  from: string | null;
+  to: string;
+  body: string;
+  // Path Twilio calls with the delivery result.
+  statusPath?: string;
+}>;
+
+export const sendSms = async ({ from, to, body, statusPath }: Sms): Promise<SendResult> => {
+  if (!from) return { ok: false, error: "The salon has no Twilio number." };
   try {
     const message = await getClient().messages.create({
       to,
-      from: getEnv().TWILIO_PHONE_NUMBER,
+      from,
       body,
+      ...(statusPath ? { statusCallback: new URL(statusPath, getEnv().PUBLIC_BASE_URL).toString() } : {}),
     });
     return { ok: true, sid: message.sid };
   } catch (error) {

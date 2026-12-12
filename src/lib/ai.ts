@@ -3,15 +3,22 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { UIMessage } from "ai";
 import { z } from "zod";
 import { getAiEnv } from "@/lib/env";
+import type { OutreachRow } from "@/lib/outreach";
 import { type Salon, salonInfoText } from "@/lib/salon";
 
 const ReplySchema = z.object({
+  // First on purpose: the model compares the times before it writes the reply.
+  timeCheck: z
+    .string()
+    .describe(
+      "Only for questions about today, now or another day: the time now, that day's opening and closing time, and whether the salon is open, not open yet, or already closed. Else empty.",
+    ),
   reply: z.string().describe("SMS text to send to the client. Short, friendly, max ~300 characters."),
   needsOwner: z.boolean().describe("True if the salon owner must handle this personally."),
   ownerNote: z.string().describe("One-line summary for the owner when needsOwner is true, else empty."),
 });
 
-export type AiReply = z.infer<typeof ReplySchema>;
+export type AiReply = Omit<z.infer<typeof ReplySchema>, "timeCheck">;
 
 // Dashboard "Try your assistant" chat: the reply text plus a hand-off part when the owner would be alerted.
 export type TryMessage = UIMessage<never, { handoff: { ownerNote: string } }>;
@@ -22,13 +29,43 @@ const handOff = (salon: Salon, ownerNote: string): AiReply => ({
   ownerNote,
 });
 
-const systemPrompt = (salon: Salon): string => `You answer text messages (SMS) for a hair salon.
+export type ChatTurn = Readonly<{ role: "user" | "assistant"; content: string }>;
+
+export const HISTORY_MAX = 20;
+const HISTORY_DAYS = 14;
+
+// The client's recent texts, oldest first. Older ones are dropped: "tomorrow" in them is long past.
+export const chatTurns = (rows: readonly OutreachRow[], now: Date): ChatTurn[] => {
+  const since = now.getTime() - HISTORY_DAYS * 24 * 60 * 60 * 1000;
+  return rows
+    .filter((r) => r.direction !== "owner" && r.body.trim() && Date.parse(r.created_at) >= since)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .slice(-HISTORY_MAX)
+    .map((r) => ({ role: r.direction === "in" ? "user" : "assistant", content: r.body }));
+};
+
+// The API wants the client first, but a chat often starts with our missed-call text.
+const toMessages = (history: readonly ChatTurn[], clientMessage: string): ChatTurn[] => [
+  ...(history[0]?.role === "assistant" ? [{ role: "user" as const, content: "(The salon texted first.)" }] : []),
+  ...history,
+  { role: "user", content: clientMessage },
+];
+
+// "Friday, December 11, 2026 at 7:40 PM"
+const bostonNow = (now: Date): string =>
+  now.toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "full", timeStyle: "short" });
+
+const systemPrompt = (salon: Salon, now: Date): string => `You answer text messages (SMS) for a hair salon.
 
 Salon info (the only facts you may use):
 ${salonInfoText(salon)}
 
+Now at the salon: ${bostonNow(now)}.
+
 How to reply:
-- Answer only from the salon info above. Never invent prices, times, staff names or availability.
+- Answer only from the salon info above. Never invent prices, times, staff names, availability or rules (for example walk-ins).
+- Use the earlier texts in the chat to understand what the client means. Answer only their newest text.
+- For "today", "now" or "tomorrow", first compare the hours with the date and time above, then answer directly. After closing time, say the salon is closed now and when it opens next. You do not know about holidays unless the info says so.
 - Keep replies short and friendly, plain text, no markdown, at most ~300 characters.
 - For booking requests, share the booking link. You cannot book, cancel or move appointments yourself.
 - Set needsOwner to true when: the client wants to cancel or change an appointment, complains, asks something the info does not answer, asks for a discount, or anything sensitive. Then tell the client the salon will text back soon.
@@ -37,13 +74,17 @@ How to reply:
 let client: Anthropic | undefined;
 const getClient = (): Anthropic => (client ??= new Anthropic({ apiKey: getAiEnv().ANTHROPIC_API_KEY }));
 
-export const generateReply = async (salon: Salon, clientMessage: string): Promise<AiReply> => {
+export const generateReply = async (
+  salon: Salon,
+  clientMessage: string,
+  history: readonly ChatTurn[] = [],
+): Promise<AiReply> => {
   try {
     const response = await getClient().messages.parse({
       model: getAiEnv().CLAUDE_MODEL,
       max_tokens: 2000,
-      system: systemPrompt(salon),
-      messages: [{ role: "user", content: clientMessage }],
+      system: systemPrompt(salon, new Date()),
+      messages: toMessages(history, clientMessage),
       output_config: { effort: "low", format: zodOutputFormat(ReplySchema) },
     });
 

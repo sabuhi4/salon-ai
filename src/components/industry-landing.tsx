@@ -162,11 +162,11 @@ export function IndustryLanding({ copy }: { copy: LandingCopy }) {
             muted
             playsInline
             preload="metadata"
-            poster="/demo/salon-ai-demo-poster.jpg"
-            aria-label="Demo: a missed call gets a text, the AI answers a price question, and a cancellation goes to the owner"
+            poster="/demo/northfield-labs-demo-poster.jpg"
+            aria-label="Demo: a missed call gets a text, the AI answers a price question, a cancellation goes to the owner, and the owner changes a price"
             className="aspect-video w-full rounded-2xl bg-card outline outline-1 -outline-offset-1 outline-black/10"
           >
-            <source src="/demo/salon-ai-demo.mp4" type="video/mp4" />
+            <source src="/demo/northfield-labs-demo.mp4" type="video/mp4" />
             Your browser can&apos;t play this video.
           </video>
         </section>

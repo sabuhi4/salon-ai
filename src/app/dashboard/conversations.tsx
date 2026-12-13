@@ -118,7 +118,7 @@ export function Conversations({
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-medium tabular-nums">{isSummary ? "Daily summaries" : c.clientPhone}</span>
-                    {c.openCount > 0 && <Badge className="bg-violet-100 text-violet-800">{c.openCount} need you</Badge>}
+                    {c.openCount > 0 && <Badge className="bg-violet-100 text-violet-800">{c.openCount} {c.openCount === 1 ? "needs" : "need"} you</Badge>}
                     {c.messages[0]?.missed_call && <MissedCallTag time={formatClock(c.messages[0].created_at)} />}
                   </div>
                   {last && <p className="truncate text-sm text-muted-foreground">{last.body}</p>}

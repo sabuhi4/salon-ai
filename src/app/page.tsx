@@ -16,7 +16,7 @@ const COPY: LandingCopy = {
     name: "Demo Salon",
     first: "Hi, sorry we missed your call at Demo Salon. How can we help? You can book online: demosalon.example/book",
     question: "How much is a men's haircut?",
-    answer: "A men's haircut is $35 and takes about 30 minutes. We're open today until 7 PM.",
+    answer: "A men's haircut is $35 and takes about 30 minutes. We're open today until 6 PM.",
   },
   why: [
     {
@@ -71,7 +71,7 @@ const COPY: LandingCopy = {
     },
     {
       q: "Can it help me get reviews and bring old clients back?",
-      a: "Yes, both are included. From your dashboard you can text a client your review link, or send a come-back text to a client you haven't seen in 6 weeks. You choose who gets it, one tap per client, and nobody gets the same text twice in 90 days.",
+      a: "Yes, for $19 a month more. From your dashboard you can text a client your review link, or send a come-back text to a client you haven't seen in 6 weeks. You choose who gets it, one tap per client, and nobody gets the same text twice in 90 days.",
     },
   ],
 };

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { LEGAL } from "@/lib/legal";
 import { LegalPage } from "../legal-page";
 
-export const metadata: Metadata = { title: `Terms of Service · ${LEGAL.service}` };
+export const metadata: Metadata = { title: `Terms of Service · ${LEGAL.operator}` };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
       <p>
-        These terms apply to {LEGAL.service}, operated by {LEGAL.operator} ({LEGAL.location}). By using the
-        service or texting a salon&apos;s {LEGAL.service} number, you agree to them.
+        These terms apply to the missed-call text service of {LEGAL.operator} ({LEGAL.location}). By using the
+        service or texting a salon&apos;s {LEGAL.operator} number, you agree to them.
       </p>
 
       <h2>The text message program</h2>

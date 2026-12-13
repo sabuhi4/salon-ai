@@ -14,7 +14,7 @@ Sabuhi does not check pages line by line; Claude does, every time.
 ## Rules (keep)
 1. **One layout, one copy object per industry.** `/` = salons, `/groomers` = dog groomers (`src/components/industry-landing.tsx`). A new segment = a new copy object, never a new app. Industry standard: CatchMyCustomer `/salons`, Upfirst `/industries/salons`, Dialbox `/industries/hair-salons`, Jobber per trade.
 2. **Demo data only:** "Demo Salon", "Demo Grooming", (617) 555-01xx numbers, `.example` links.
-3. **No personal data** of Sabuhi anywhere on a page. Brand = "Salon AI", company = "Northfield Labs", email northfieldlabs.ai@gmail.com.
+3. **No personal data** of Sabuhi anywhere on a page. Brand and company = "Northfield Labs" (never "Salon AI" in public, 2026-12-12), email northfieldlabs.ai@gmail.com.
 4. **A1 words, short lines.** One idea per sentence.
 5. **Never claim what the app does not do** (e.g. "keep your number" until checked in code), and no made-up numbers or reviews.
 

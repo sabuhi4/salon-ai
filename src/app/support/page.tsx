@@ -3,7 +3,7 @@ import { LEGAL } from "@/lib/legal";
 import { LegalPage } from "../legal-page";
 import { SupportForm } from "./support-form";
 
-export const metadata: Metadata = { title: `Support · ${LEGAL.service}` };
+export const metadata: Metadata = { title: `Support · ${LEGAL.operator}` };
 
 export default function SupportPage() {
   return (

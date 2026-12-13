@@ -214,7 +214,7 @@ export function IndustryLanding({ copy }: { copy: LandingCopy }) {
                 We also build websites
               </h2>
               <p className="max-w-lg text-muted-foreground text-pretty">
-                A one-page site with your prices, your hours and a big call button. Live in 3 days, first month free.
+                A website of up to 3 pages with your prices, your hours and a big call button. Live in 3 days, first month free.
               </p>
             </div>
             <a

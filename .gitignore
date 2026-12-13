@@ -42,3 +42,6 @@ next-env.d.ts
 !.env.example
 
 .claude/settings.local.json
+
+# Sales and outreach notes live in their own private repo (sabuhi4/salon-ai-growth).
+/growth/
